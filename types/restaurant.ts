@@ -8,4 +8,5 @@ export interface Restaurant {
   cuisine: string;
   rating: number;
   visited: boolean;
+  note?: string;
 }

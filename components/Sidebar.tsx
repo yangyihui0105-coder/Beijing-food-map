@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect, useRef } from 'react';
 import { Restaurant } from '@/types/restaurant';
 
 interface SidebarProps {
@@ -9,6 +10,30 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarProps) {
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+
+  // 当 selectedId 变化时，滚动到对应卡片
+  useEffect(() => {
+    if (selectedId) {
+      const cardElement = cardRefs.current.get(selectedId);
+      if (cardElement) {
+        cardElement.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+      }
+    }
+  }, [selectedId]);
+
+  const toggleNote = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    if (expandedId !== id) {
+      onSelect(id);
+    }
+    setExpandedId(expandedId === id ? null : id);
+  };
+
   return (
     <aside className="w-80 bg-[#faf9f7] border-r border-[#e8e6e3] flex flex-col shrink-0">
       {/* 搜索框 */}
@@ -43,6 +68,11 @@ export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarPr
           restaurants.map((restaurant) => (
             <div
               key={restaurant.id}
+              ref={(el) => {
+                if (el) {
+                  cardRefs.current.set(restaurant.id, el);
+                }
+              }}
               onClick={() => onSelect(restaurant.id)}
               className={`p-4 rounded-2xl border shadow-sm cursor-pointer transition-all ${
                 selectedId === restaurant.id
@@ -59,6 +89,31 @@ export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarPr
                 </div>
                 <span className="text-amber-500 text-sm">★ {restaurant.rating}</span>
               </div>
+
+              {/* 备注展开/收起 */}
+              {restaurant.note && (
+                <div className="mt-3">
+                  <button
+                    onClick={(e) => toggleNote(e, restaurant.id)}
+                    className="text-[10px] text-[#a8a5a0] hover:text-[#8b8680] flex items-center gap-1 transition-colors"
+                  >
+                    {expandedId === restaurant.id ? '收起备注' : '展开备注'}
+                    <span className={`transition-transform duration-200 ${expandedId === restaurant.id ? 'rotate-180' : ''}`}>
+                      ▼
+                    </span>
+                  </button>
+
+                  <div
+                    className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                      expandedId === restaurant.id ? 'max-h-40 opacity-100 mt-2' : 'max-h-0 opacity-0'
+                    }`}
+                  >
+                    <div className="bg-[#f5f0e8] rounded-lg p-3 text-xs text-[#6b6864] leading-relaxed overflow-y-auto max-h-32 whitespace-pre-line">
+                      {restaurant.note}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           ))
         )}
