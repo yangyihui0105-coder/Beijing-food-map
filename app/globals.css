@@ -26,90 +26,150 @@ body {
 }
 
 /* ============================================
-   Leaflet Popup - 紧凑卡片样式 (Apple Maps 风格)
+   固定左下角信息卡片
    ============================================ */
 
-/* 整体 popup 容器 - 仅视觉样式 */
-.compact-popup {
-  margin: 0;
+.map-floating-card-container {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  z-index: 1000;
+  pointer-events: none;
 }
 
-.compact-popup .leaflet-popup-content-wrapper {
-  background: #faf9f7;
-  border-radius: 12px;
-  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.08);
-  padding: 0;
-  border: none;
-  overflow: hidden;
-  position: relative !important;
+.floating-info-card {
+  width: 340px;
+  background: rgba(250, 249, 247, 0.96);
+  border: 1px solid rgba(232, 230, 227, 0.9);
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(10px);
+  padding: 16px;
+  pointer-events: auto;
 }
 
-.compact-popup .leaflet-popup-content {
-  margin: 0;
-  padding: 0;
-  line-height: 1;
-}
-
-/* 隐藏小三角 pointer - 确保不占位 */
-.compact-popup .leaflet-popup-tip-container {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-  overflow: hidden !important;
-  position: absolute !important;
-  visibility: hidden !important;
-}
-
-/* 关闭按钮隐藏 */
-.compact-popup .leaflet-popup-close-button {
-  display: none;
-}
-
-/* ============================================
-   卡片内部样式 - 紧凑双行布局
-   ============================================ */
-
-.compact-card {
-  min-width: 140px;
-  max-width: 220px;
-  padding: 10px 14px;
-}
-
-.compact-card .card-row {
+.floating-info-card__header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 4px;
 }
 
-.compact-card .card-row:last-child {
-  margin-bottom: 0;
-}
-
-.compact-card .card-row.secondary {
-  font-size: 12px;
-  color: #8b8680;
-  font-weight: 400;
-}
-
-.compact-card .restaurant-name {
-  font-size: 14px;
-  font-weight: 500;
-  color: #1a1a1a;
-  line-height: 1.3;
+.floating-info-card__title-wrap {
+  min-width: 0;
   flex: 1;
+}
+
+.floating-info-card__title {
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: #2f2c28;
+  margin: 0;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.compact-card .rating {
+.floating-info-card__meta {
+  margin-top: 4px;
   font-size: 13px;
-  color: #f59e0b;
-  font-weight: 500;
-  white-space: nowrap;
+  color: #8b8680;
+  line-height: 1.4;
+}
+
+.floating-info-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.floating-info-card__rating {
   flex-shrink: 0;
+  font-size: 14px;
+  color: #f59e0b;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.floating-info-card__note {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #6b6864;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+}
+
+.floating-info-card__footer {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.floating-info-card__badge {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  background: #f5f0e8;
+  color: #8b8680;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* ============================================
+   自定义圆点 Marker 样式
+   ============================================ */
+
+.leaflet-div-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+.custom-dot-marker {
+  position: relative !important;
+  width: 24px !important;
+  height: 24px !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+.custom-dot-marker .dot-inner {
+  width: 12px;
+  height: 12px;
+  background: #f59e0b;
+  border: 2px solid white;
+  border-radius: 9999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.custom-dot-marker:hover .dot-inner {
+  transform: translate(-50%, -50%) scale(1.18);
+}
+
+.custom-dot-marker .dot-inner.selected {
+  width: 14px;
+  height: 14px;
+  background: #d97706;
+  box-shadow:
+    0 0 0 4px rgba(245, 158, 11, 0.22),
+    0 4px 12px rgba(0, 0, 0, 0.24);
 }
 
 /* ============================================

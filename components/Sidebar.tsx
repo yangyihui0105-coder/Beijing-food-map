@@ -35,7 +35,7 @@ export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarPr
   };
 
   return (
-    <aside className="w-80 bg-[#faf9f7] border-r border-[#e8e6e3] flex flex-col shrink-0">
+    <aside className="w-[420px] bg-[#faf9f7] border-r border-[#e8e6e3] flex flex-col shrink-0">
       {/* 搜索框 */}
       <div className="p-4 border-b border-[#e8e6e3]">
         <div className="relative">
@@ -84,7 +84,7 @@ export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarPr
                 <div>
                   <h3 className="font-medium text-[#4a4744]">{restaurant.name}</h3>
                   <p className="text-xs text-[#a8a5a0] mt-1">
-                    {restaurant.district} · {restaurant.cuisine}
+                    {restaurant.cuisine} · {restaurant.address}
                   </p>
                 </div>
                 <span className="text-amber-500 text-sm">★ {restaurant.rating}</span>

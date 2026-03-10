@@ -1,19 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useMemo } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import { useEffect, useMemo, useState } from 'react';
+import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Restaurant } from '@/types/restaurant';
 import L from 'leaflet';
-
-// 共享的圆点 marker 图标实例
-const dotIcon = L.divIcon({
-  className: 'custom-dot-marker',
-  html: '<div class="dot-inner"></div>',
-  iconSize: [24, 24],
-  iconAnchor: [12, 12],
-  popupAnchor: [0, -8],
-});
 
 // 北京天安门坐标
 const BEIJING_CENTER: [number, number] = [39.9042, 116.4074];
@@ -24,118 +15,191 @@ interface MapProps {
   onSelect?: (id: string) => void;
 }
 
-// 地图控制器组件
-function MapController({ selectedId, restaurants }: { selectedId: string | null; restaurants: Restaurant[] }) {
+// 普通 marker 图标
+function createDotIcon(isSelected: boolean) {
+  return L.divIcon({
+    className: 'custom-dot-marker',
+    html: `<div class="dot-inner${isSelected ? ' selected' : ''}"></div>`,
+    iconSize: [24, 24],
+    iconAnchor: [12, 12],
+  });
+}
+
+// 地图控制器：选中后飞到对应餐厅
+function MapController({
+  selectedId,
+  restaurants,
+}: {
+  selectedId: string | null;
+  restaurants: Restaurant[];
+}) {
   const map = useMap();
 
   useEffect(() => {
-    if (selectedId) {
-      const restaurant = restaurants.find(r => r.id === selectedId);
-      if (restaurant) {
-        map.flyTo([restaurant.latitude, restaurant.longitude], 15, {
-          duration: 1,
-        });
-      }
+    if (!selectedId) return;
+
+    const restaurant = restaurants.find((r) => r.id === selectedId);
+    if (restaurant) {
+      map.flyTo([restaurant.latitude, restaurant.longitude], 15, {
+        duration: 0.8,
+      });
     }
   }, [selectedId, restaurants, map]);
 
   return null;
 }
 
-// 紧凑卡片组件 - Apple Maps 风格
-function CompactCard({ restaurant }: { restaurant: Restaurant }) {
+// 点击地图空白处时清除 hover
+function MapInteractionLayer({
+  clearHover,
+}: {
+  clearHover: () => void;
+}) {
+  useMapEvents({
+    mousemove: () => {},
+    click: () => {
+      clearHover();
+    },
+  });
+
+  return null;
+}
+
+// 左下角固定信息卡片
+function FloatingInfoCard({
+  restaurant,
+}: {
+  restaurant: Restaurant;
+}) {
   return (
-    <div className="compact-card">
-      <div className="card-row">
-        <span className="restaurant-name">{restaurant.name}</span>
-        <span className="rating">⭐ {restaurant.rating}</span>
+    <div className="floating-info-card">
+      <div className="floating-info-card__row">
+        <h3 className="floating-info-card__title">
+          {restaurant.name}
+        </h3>
+
+        <span className="floating-info-card__rating">
+          ★ {restaurant.rating}
+        </span>
       </div>
-      <div className="card-row secondary">
-        {restaurant.cuisine} · {restaurant.address}
+
+      <div className="floating-info-card__meta">
+        {restaurant.cuisine} · {restaurant.district}
       </div>
     </div>
   );
 }
 
-// 统一交互 Marker
+// 单个 marker
 function MapMarker({
   restaurant,
   isSelected,
+  hasLockedSelection,
+  onHover,
+  onHoverEnd,
   onSelect,
 }: {
   restaurant: Restaurant;
   isSelected: boolean;
+  hasLockedSelection: boolean;
+  onHover: (id: string) => void;
+  onHoverEnd: () => void;
   onSelect?: (id: string) => void;
 }) {
-  const markerRef = useRef<L.Marker | null>(null);
-  const isOpenRef = useRef(false);
+  const icon = useMemo(() => createDotIcon(isSelected), [isSelected]);
 
   const eventHandlers = {
     mouseover: () => {
-      markerRef.current?.openPopup();
-      isOpenRef.current = true;
+      if (!hasLockedSelection) {
+        onHover(restaurant.id);
+      }
     },
     mouseout: () => {
-      if (!isSelected) {
-        markerRef.current?.closePopup();
-        isOpenRef.current = false;
+      if (!hasLockedSelection) {
+        onHoverEnd();
       }
     },
     click: () => {
       onSelect?.(restaurant.id);
-      markerRef.current?.openPopup();
-      isOpenRef.current = true;
     },
   };
 
-  // 当选中状态变化时，保持选中项的 popup 打开
-  useEffect(() => {
-    if (isSelected && markerRef.current) {
-      markerRef.current.openPopup();
-    } else if (!isSelected && markerRef.current && isOpenRef.current) {
-      markerRef.current.closePopup();
-    }
-  }, [isSelected]);
-
   return (
     <Marker
-      ref={markerRef}
       position={[restaurant.latitude, restaurant.longitude]}
-      icon={dotIcon}
+      icon={icon}
       eventHandlers={eventHandlers}
-    >
-      <Popup
-        closeButton={false}
-        className="compact-popup"
-        offset={[0, 0]}
-        autoPan={false}
-      >
-        <CompactCard restaurant={restaurant} />
-      </Popup>
-    </Marker>
+    />
   );
 }
 
-export default function Map({ restaurants, selectedId, onSelect }: MapProps) {
+function MapContent({
+  restaurants,
+  selectedId,
+  onSelect,
+  hoveredId,
+  setHoveredId,
+}: {
+  restaurants: Restaurant[];
+  selectedId: string | null;
+  onSelect?: (id: string) => void;
+  hoveredId: string | null;
+  setHoveredId: (id: string | null) => void;
+}) {
+  const activeId = selectedId ?? hoveredId;
+  const activeRestaurant =
+    restaurants.find((r) => r.id === activeId) ?? null;
+
   return (
-    <MapContainer
-      center={BEIJING_CENTER}
-      zoom={12}
-      style={{ height: '100%', width: '100%' }}
-    >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+    <>
+     <TileLayer
+        url="https://webrd02.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=7&x={x}&y={y}&z={z}"
       />
+
       <MapController selectedId={selectedId} restaurants={restaurants} />
+      <MapInteractionLayer clearHover={() => setHoveredId(null)} />
+
       {restaurants.map((restaurant) => (
         <MapMarker
           key={restaurant.id}
           restaurant={restaurant}
           isSelected={selectedId === restaurant.id}
+          hasLockedSelection={!!selectedId}
+          onHover={setHoveredId}
+          onHoverEnd={() => setHoveredId(null)}
           onSelect={onSelect}
         />
       ))}
-    </MapContainer>
+
+      {activeRestaurant && (
+        <div className="map-floating-card-container">
+          <FloatingInfoCard
+            restaurant={activeRestaurant}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
+export default function Map({ restaurants, selectedId, onSelect }: MapProps) {
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+
+  return (
+    <div className="relative h-full w-full">
+      <MapContainer
+        center={BEIJING_CENTER}
+        zoom={12}
+        style={{ height: '100%', width: '100%' }}
+      >
+        <MapContent
+          restaurants={restaurants}
+          selectedId={selectedId}
+          onSelect={onSelect}
+          hoveredId={hoveredId}
+          setHoveredId={setHoveredId}
+        />
+      </MapContainer>
+    </div>
   );
 }
