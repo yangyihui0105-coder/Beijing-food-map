@@ -96,6 +96,7 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
           zoom: 12,
           center: BEIJING_CENTER,
           viewMode: '2D',
+          mapStyle: 'amap://styles/macaron',
         });
 
         mapInstanceRef.current = map;
@@ -134,7 +135,8 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
       const isSelected = selectedId === restaurant.id;
 
       // 坐标转换：WGS-84 -> GCJ-02
-      const [gcjLng, gcjLat] = wgs84ToGcj02(restaurant.longitude, restaurant.latitude);
+      const gcjLng = restaurant.longitude;
+      const gcjLat = restaurant.latitude;
 
       // 使用 CircleMarker 实现圆点效果
       const marker = new AMap.CircleMarker({
@@ -209,7 +211,8 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
     if (selectedId) {
       const restaurant = restaurants.find((r) => r.id === selectedId);
       if (restaurant) {
-        const [gcjLng, gcjLat] = wgs84ToGcj02(restaurant.longitude, restaurant.latitude);
+        const gcjLng = restaurant.longitude;
+        const gcjLat = restaurant.latitude;
         map.setZoomAndCenter(15, [gcjLng, gcjLat], true, 800);
       }
     }
