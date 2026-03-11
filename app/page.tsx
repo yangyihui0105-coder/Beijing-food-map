@@ -7,7 +7,7 @@ import Sidebar from "@/components/Sidebar";
 import { restaurants } from "@/data/restaurants";
 
 // 动态导入地图组件，禁用 SSR
-const Map = dynamic(() => import("@/components/Map"), {
+const AmapMap = dynamic(() => import("@/components/AmapMap"), {
   ssr: false,
 });
 
@@ -25,7 +25,7 @@ export default function Home() {
           onSelect={setSelectedId}
         />
         <main className="flex-1 relative">
-          <Map
+          <AmapMap
             restaurants={restaurants}
             selectedId={selectedId}
             onSelect={setSelectedId}
