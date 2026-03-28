@@ -71,7 +71,7 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [isMapReady, setIsMapReady] = useState(false);
 
-  const activeId = selectedId ?? hoveredId;
+  const activeId = hoveredId ?? selectedId;
   const activeRestaurant = restaurants.find((r) => r.id === activeId) ?? null;
 
   // 初始化地图
@@ -158,9 +158,7 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
 
       // hover 事件
       marker.on('mouseover', () => {
-        if (!selectedId) {
-          setHoveredId(restaurant.id);
-        }
+        setHoveredId(restaurant.id);
         if (!isSelected) {
           marker.setOptions({
             radius: 6.5,
@@ -170,9 +168,7 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
       });
 
       marker.on('mouseout', () => {
-        if (!selectedId) {
-          setHoveredId(null);
-        }
+        setHoveredId(null);
         if (!isSelected) {
           marker.setOptions({
             radius: 5,

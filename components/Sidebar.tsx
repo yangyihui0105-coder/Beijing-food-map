@@ -26,6 +26,15 @@ export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarPr
     }
   }, [selectedId]);
 
+  // 当 selectedId 变化时，展开对应餐厅的备注（点击marker时联动）
+  useEffect(() => {
+    if (selectedId) {
+      setExpandedId(selectedId);
+    } else {
+      setExpandedId(null);
+    }
+  }, [selectedId]);
+
   const toggleNote = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
     if (expandedId !== id) {
@@ -35,7 +44,7 @@ export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarPr
   };
 
   return (
-    <aside className="w-[420px] bg-[#faf9f7] border-r border-[#e8e6e3] flex flex-col shrink-0">
+    <aside className="w-[450px] bg-[#faf9f7] border-r border-[#e8e6e3] flex flex-col shrink-0">
       {/* 搜索框 */}
       <div className="p-4 border-b border-[#e8e6e3]">
         <div className="relative">
