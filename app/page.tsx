@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from "react";
+import { useState, useCallback, useEffect } from "react";
 import dynamic from "next/dynamic";
 import TopBar from "@/components/TopBar";
 import Sidebar from "@/components/Sidebar";
@@ -13,7 +13,54 @@ const AmapMap = dynamic(() => import("@/components/AmapMap"), {
 
 export default function Home() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedRating, setSelectedRating] = useState<number | null>(null);
+  const [pendingSelectedId, setPendingSelectedId] = useState<string | null>(null);
   const visitedCount = restaurants.filter(r => r.visited).length;
+
+  // 核心逻辑：处理餐厅选中
+  const handleSelect = useCallback((id: string) => {
+    const restaurant = restaurants.find(r => r.id === id);
+
+    // 情况1：没有筛选，直接选中
+    if (selectedRating === null) {
+      setSelectedId(id);
+      return;
+    }
+
+    // 情况2：有筛选，餐厅符合筛选，直接选中
+    if (restaurant && restaurant.rating === selectedRating) {
+      setSelectedId(id);
+      return;
+    }
+
+    // 情况3：有筛选，但餐厅不符合筛选
+    // 策略：先记录待选ID，然后重置筛选为全部
+    // 等待Sidebar渲染全部餐厅后，再通过useEffect正式选中
+    if (restaurant && restaurant.rating !== selectedRating) {
+      setPendingSelectedId(id);
+      setSelectedRating(null);
+      // 注意：这里不设置 selectedId，等待筛选重置完成后再设置
+    }
+  }, [selectedRating]);
+
+  // 关键协调逻辑：当筛选重置为全部后，正式选中待选餐厅
+  useEffect(() => {
+    if (pendingSelectedId && selectedRating === null) {
+      // 筛选已重置为全部，Sidebar应该已经渲染了全部餐厅
+      // 现在可以安全地设置 selectedId，Sidebar会正确找到DOM并滚动
+      setSelectedId(pendingSelectedId);
+      setPendingSelectedId(null);
+    }
+  }, [selectedRating, pendingSelectedId]);
+
+  // 处理评分筛选变化（由Sidebar调用）
+  const handleRatingChange = useCallback((rating: number | null) => {
+    setSelectedRating(rating);
+    // 如果手动切换筛选，清除待选状态
+    if (pendingSelectedId) {
+      setPendingSelectedId(null);
+    }
+  }, [pendingSelectedId]);
 
   return (
     <div className="h-screen w-full flex flex-col bg-[#f5f3f0]">
@@ -22,13 +69,15 @@ export default function Home() {
         <Sidebar
           restaurants={restaurants}
           selectedId={selectedId}
-          onSelect={setSelectedId}
+          onSelect={handleSelect}
+          selectedRating={selectedRating}
+          onRatingChange={handleRatingChange}
         />
         <main className="flex-1 relative">
           <AmapMap
             restaurants={restaurants}
             selectedId={selectedId}
-            onSelect={setSelectedId}
+            onSelect={handleSelect}
           />
         </main>
       </div>

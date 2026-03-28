@@ -12,7 +12,7 @@ export default function TopBar({ visitedCount }: TopBarProps) {
         <h1 className="text-lg font-medium text-[#ffffff]"><span className="italic font-light mr-1">Eva's</span>北京餐厅地图</h1>
       </div>
       <div className="text-sm text-[#ffffff]">
-        今天已吃 <span className="font-medium text-[#ffffff]">{visitedCount}</span> 家餐厅 ❤️
+        已吃 <span className="font-medium text-[#ffffff]">{visitedCount}</span> 家餐厅 ❤️
       </div>
     </header>
   );

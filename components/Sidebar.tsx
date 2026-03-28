@@ -7,6 +7,8 @@ interface SidebarProps {
   restaurants: Restaurant[];
   selectedId: string | null;
   onSelect: (id: string) => void;
+  selectedRating: number | null;
+  onRatingChange: (rating: number | null) => void;
 }
 
 // 评分分级配置
@@ -19,11 +21,16 @@ const RATING_LEVELS = [
   { label: '拉完了', value: 3.0 },
 ] as const;
 
-export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarProps) {
+export default function Sidebar({
+  restaurants,
+  selectedId,
+  onSelect,
+  selectedRating,
+  onRatingChange
+}: SidebarProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
-  const [selectedRating, setSelectedRating] = useState<number | null>(null);
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const dropdownRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -57,25 +64,31 @@ export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarPr
     return result;
   }, [searchResults, selectedRating]);
 
-  // 当 selectedId 变化时，滚动到对应卡片（贴顶显示，保留上边距）
+  // 当 selectedId 变化时，滚动到对应卡片
   useEffect(() => {
-    if (selectedId && listContainerRef.current) {
+    if (!selectedId || !listContainerRef.current) return;
+
+    // 使用 requestAnimationFrame 确保在浏览器重绘后执行
+    // 此时 DOM 肯定已经更新完成
+    const rafId = requestAnimationFrame(() => {
       const cardElement = cardRefs.current.get(selectedId);
-      if (cardElement) {
-        const container = listContainerRef.current;
-        const containerRect = container.getBoundingClientRect();
-        const cardRect = cardElement.getBoundingClientRect();
+      if (!cardElement || !listContainerRef.current) return;
 
-        // 计算目标位置：卡片顶部相对于容器的偏移 + 容器当前滚动位置 - 上边距(16px)
-        const targetScrollTop =
-          cardRect.top - containerRect.top + container.scrollTop - 16;
+      const container = listContainerRef.current;
+      const containerRect = container.getBoundingClientRect();
+      const cardRect = cardElement.getBoundingClientRect();
 
-        container.scrollTo({
-          top: Math.max(0, targetScrollTop),
-          behavior: 'smooth',
-        });
-      }
-    }
+      // 计算目标位置：卡片顶部相对于容器的偏移 + 容器当前滚动位置 - 上边距(16px)
+      const targetScrollTop =
+        cardRect.top - containerRect.top + container.scrollTop - 16;
+
+      container.scrollTo({
+        top: Math.max(0, targetScrollTop),
+        behavior: 'smooth',
+      });
+    });
+
+    return () => cancelAnimationFrame(rafId);
   }, [selectedId]);
 
   // 当 selectedId 变化时，展开对应餐厅的备注（点击marker时联动）
@@ -128,7 +141,7 @@ export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarPr
   };
 
   const handleRatingClick = (rating: number | null) => {
-    setSelectedRating(rating);
+    onRatingChange(rating);
   };
 
   const hasInput = searchQuery.trim().length > 0;
@@ -136,7 +149,7 @@ export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarPr
   return (
     <aside className="w-[450px] bg-[#faf9f7] border-r border-[#e8e6e3] flex flex-col shrink-0">
       {/* 搜索框 */}
-      <div className="p-4 border-b border-[#e8e6e3]">
+      <div className="px-4 py-3 border-b border-[#e8e6e3]">
         <div className="relative">
           <input
             ref={inputRef}
@@ -145,7 +158,7 @@ export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarPr
             value={searchQuery}
             onChange={handleInputChange}
             onFocus={() => setShowDropdown(true)}
-            className="w-full px-4 py-2 bg-white border border-[#e8e6e3] rounded-xl text-sm text-[#4a4744] placeholder:text-[#a8a5a0] focus:outline-none focus:border-[#d4cfc7]"
+            className="w-full px-4 py-1.5 bg-white border border-[#e8e6e3] rounded-xl text-sm text-[#4a4744] placeholder:text-[#a8a5a0] focus:outline-none focus:border-[#d4cfc7]"
           />
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a8a5a0]">🔍</span>
 
@@ -193,7 +206,7 @@ export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarPr
       </div>
 
       {/* 评分筛选标签 */}
-      <div className="p-4 border-b border-[#e8e6e3]">
+      <div className="px-4 py-3 border-b border-[#e8e6e3]">
         <div className="flex flex-wrap gap-2">
           {RATING_LEVELS.map((level) => (
             <button

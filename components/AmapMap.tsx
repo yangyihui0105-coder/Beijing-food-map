@@ -36,6 +36,9 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [isMapReady, setIsMapReady] = useState(false);
   const prevRestaurantsRef = useRef<Restaurant[]>([]);
+  // 使用 ref 保存最新的 onSelect，确保 marker 点击时调用的是最新函数
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
 
   const activeId = hoveredId ?? selectedId;
   const activeRestaurant = restaurants.find((r) => r.id === activeId) ?? null;
@@ -120,9 +123,9 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
         extData: { id: restaurant.id },
       });
 
-      // 点击事件
+      // 点击事件 - 通过 ref 调用最新的 onSelect
       marker.on('click', () => {
-        onSelect?.(restaurant.id);
+        onSelectRef.current?.(restaurant.id);
       });
 
       // hover 事件
