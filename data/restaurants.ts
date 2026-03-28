@@ -128,7 +128,7 @@ export const restaurants: Restaurant[] = [
     latitude: 39.989101,
     longitude: 116.41304,
     district: "朝阳区",
-    cuisine: "海鲜",
+    cuisine: "中餐",
     rating: 4.0,
     visited: true,
     note: "宝藏海鲜店，开了很多年了！每一道菜都好吃得很安心，看起来以为是很贵的酒楼，但其实并没有。一楼是明档放海鲜的地方，品类非常之多。听说还有早茶，但店员说2026年就下架了，心痛！"
@@ -284,7 +284,7 @@ export const restaurants: Restaurant[] = [
   latitude: 39.976375,
   longitude: 116.312175,
   district: "海淀区",
-  cuisine: "海鲜",
+  cuisine: "中餐",
   rating: 4.0,
   visited: true,
   note: "以前没试过这种做法耶，是把海鲜放到砂锅里焗，应该抹了很多黄油，黄油爱好者狂喜了。黄油香气在焗活水虾里体现得最明显，带来浓郁的甜味，所以我也最喜欢这道，推荐试试看！"
@@ -591,7 +591,7 @@ export const restaurants: Restaurant[] = [
   },
   {
   id: "50",
-  name: "一楼一火锅饭店(中关村)",
+  name: "一楼一饭店(中关村)",
   address: "海淀区中关村大街49号7号楼1层1012层201",
   latitude: 39.972917,
   longitude: 116.318244,
@@ -668,7 +668,7 @@ export const restaurants: Restaurant[] = [
   latitude: 39.950791,
   longitude: 116.462665,
   district: "朝阳区",
-  cuisine: "西餐",
+  cuisine: "烤肉",
   rating: 3.5,
   visited: true,
   note: "上菜方式很神奇的一家巴西烤肉，工作日午餐229，我觉得有点贵，女生可以等每周一女士之夜去，会更便宜。\n 这家的上菜方式是服务员拿着一大串的肉，每个桌子问是否需要，如果要的话再割下来，某种形式的自助餐吧！但给我的印象不是很好，可能是因为我是当天中午最早一批的客人，上肉速度很慢，根本无法大快朵颐，等得有点烦躁，而且肉转一圈之后会有点冷掉变老。\n除了烤肉之外会供应一些冷餐盘，这部分是可以随时去拿的，但口味也太白人饭了，不是很爱吃。"

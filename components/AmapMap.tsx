@@ -13,41 +13,6 @@ interface AmapMapProps {
   onSelect?: (id: string) => void;
 }
 
-// WGS-84 转 GCJ-02（火星坐标系）
-function wgs84ToGcj02(lng: number, lat: number): [number, number] {
-  const pi = 3.1415926535897932384626;
-  const a = 6378245.0;
-  const ee = 0.00669342162296594323;
-
-  let dlat = transformLat(lng - 105.0, lat - 35.0);
-  let dlng = transformLng(lng - 105.0, lat - 35.0);
-  const radlat = lat / 180.0 * pi;
-  let magic = Math.sin(radlat);
-  magic = 1 - ee * magic * magic;
-  const sqrtmagic = Math.sqrt(magic);
-  dlat = (dlat * 180.0) / ((a * (1 - ee)) / (magic * sqrtmagic) * pi);
-  dlng = (dlng * 180.0) / (a / sqrtmagic * Math.cos(radlat) * pi);
-  const mglat = lat + dlat;
-  const mglng = lng + dlng;
-  return [mglng, mglat];
-}
-
-function transformLat(lng: number, lat: number): number {
-  let ret = -100.0 + 2.0 * lng + 3.0 * lat + 0.2 * lat * lat + 0.1 * lng * lat + 0.2 * Math.sqrt(Math.abs(lng));
-  ret += (20.0 * Math.sin(6.0 * lng * 3.1415926535897932384626) + 20.0 * Math.sin(2.0 * lng * 3.1415926535897932384626)) * 2.0 / 3.0;
-  ret += (20.0 * Math.sin(lat * 3.1415926535897932384626) + 40.0 * Math.sin(lat / 3.0 * 3.1415926535897932384626)) * 2.0 / 3.0;
-  ret += (160.0 * Math.sin(lat / 12.0 * 3.1415926535897932384626) + 320 * Math.sin(lat * 3.1415926535897932384626 / 30.0)) * 2.0 / 3.0;
-  return ret;
-}
-
-function transformLng(lng: number, lat: number): number {
-  let ret = 300.0 + lng + 2.0 * lat + 0.1 * lng * lng + 0.1 * lng * lat + 0.1 * Math.sqrt(Math.abs(lng));
-  ret += (20.0 * Math.sin(6.0 * lng * 3.1415926535897932384626) + 20.0 * Math.sin(2.0 * lng * 3.1415926535897932384626)) * 2.0 / 3.0;
-  ret += (20.0 * Math.sin(lng * 3.1415926535897932384626) + 40.0 * Math.sin(lng / 3.0 * 3.1415926535897932384626)) * 2.0 / 3.0;
-  ret += (150.0 * Math.sin(lng / 12.0 * 3.1415926535897932384626) + 300.0 * Math.sin(lng / 30.0 * 3.1415926535897932384626)) * 2.0 / 3.0;
-  return ret;
-}
-
 // 左下角固定信息卡片 - 只显示两行
 function FloatingInfoCard({ restaurant }: { restaurant: Restaurant }) {
   return (
@@ -70,6 +35,7 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
   const markersRef = useRef<any[]>([]);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [isMapReady, setIsMapReady] = useState(false);
+  const prevRestaurantsRef = useRef<Restaurant[]>([]);
 
   const activeId = hoveredId ?? selectedId;
   const activeRestaurant = restaurants.find((r) => r.id === activeId) ?? null;
@@ -93,10 +59,9 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
         aMapRef.current = AMap;
 
         const map = new AMap.Map(mapContainerRef.current, {
-          zoom: 12,
+          zoom: 11,
           center: BEIJING_CENTER,
           viewMode: '2D',
-          mapStyle: 'amap://styles/macaron',
         });
 
         mapInstanceRef.current = map;
@@ -117,9 +82,16 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
     };
   }, []);
 
-  // 创建/更新 markers
+  // 创建 markers（只在地图ready和餐厅数据变化时执行）
   useEffect(() => {
     if (!isMapReady || !mapInstanceRef.current || !aMapRef.current) return;
+
+    // 检查餐厅数据是否真的变化（比较id列表）
+    const prevIds = prevRestaurantsRef.current.map(r => r.id).join(',');
+    const currentIds = restaurants.map(r => r.id).join(',');
+    if (prevIds === currentIds && markersRef.current.length > 0) {
+      return; // 数据没变，不重新创建
+    }
 
     const AMap = aMapRef.current;
     const map = mapInstanceRef.current;
@@ -132,20 +104,17 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
 
     // 创建新 markers
     restaurants.forEach((restaurant) => {
-      const isSelected = selectedId === restaurant.id;
-
-      // 坐标转换：WGS-84 -> GCJ-02
       const gcjLng = restaurant.longitude;
       const gcjLat = restaurant.latitude;
 
       // 使用 CircleMarker 实现圆点效果
       const marker = new AMap.CircleMarker({
         center: [gcjLng, gcjLat],
-        radius: isSelected ? 7.5 : 5,
-        fillColor: isSelected ? '#d97706' : '#f59e0b',
-        fillOpacity: isSelected ? 1 : 0.92,
+        radius: 5,
+        fillColor: '#f59e0b',
+        fillOpacity: 0.92,
         strokeColor: '#ffffff',
-        strokeWeight: isSelected ? 3 : 2,
+        strokeWeight: 2,
         strokeOpacity: 1,
         cursor: 'pointer',
         extData: { id: restaurant.id },
@@ -159,6 +128,7 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
       // hover 事件
       marker.on('mouseover', () => {
         setHoveredId(restaurant.id);
+        const isSelected = selectedId === restaurant.id;
         if (!isSelected) {
           marker.setOptions({
             radius: 6.5,
@@ -169,6 +139,7 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
 
       marker.on('mouseout', () => {
         setHoveredId(null);
+        const isSelected = selectedId === restaurant.id;
         if (!isSelected) {
           marker.setOptions({
             radius: 5,
@@ -180,13 +151,31 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
       marker.setMap(map);
       markersRef.current.push(marker);
     });
-  }, [restaurants, isMapReady, onSelect, selectedId]);
 
-  // 选中状态变化：飞过去 + 更新 marker 样式
+    // 保存当前餐厅数据引用
+    prevRestaurantsRef.current = restaurants;
+
+    // 立即应用一次选中样式
+    const initialSelectedId = selectedId;
+    if (initialSelectedId) {
+      markersRef.current.forEach((marker) => {
+        const extData = marker.getExtData();
+        const isSelected = initialSelectedId === extData?.id;
+        marker.setOptions({
+          radius: isSelected ? 6.5 : 5,
+          fillColor: isSelected ? '#ff9419' : '#f59e0b',
+          fillOpacity: isSelected ? 1 : 0.92,
+          strokeColor: '#ffffff',
+          strokeWeight: 2,
+          strokeOpacity: 1,
+        });
+      });
+    }
+  }, [isMapReady, restaurants]);
+
+  // 更新 marker 选中样式（只在 selectedId 变化时执行，不重建 markers）
   useEffect(() => {
-    if (!isMapReady || !mapInstanceRef.current) return;
-
-    const map = mapInstanceRef.current;
+    if (!isMapReady || markersRef.current.length === 0) return;
 
     // 更新所有 marker 样式
     markersRef.current.forEach((marker) => {
@@ -205,6 +194,7 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
 
     // 飞到选中的餐厅
     if (selectedId) {
+      const map = mapInstanceRef.current;
       const restaurant = restaurants.find((r) => r.id === selectedId);
       if (restaurant) {
         const gcjLng = restaurant.longitude;
@@ -212,7 +202,7 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
         map.setZoomAndCenter(15, [gcjLng, gcjLat], true, 800);
       }
     }
-  }, [selectedId, restaurants, isMapReady]);
+  }, [selectedId, isMapReady]);
 
   return (
     <div className="relative h-full w-full">

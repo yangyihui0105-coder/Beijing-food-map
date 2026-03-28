@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { Restaurant } from '@/types/restaurant';
 
 interface SidebarProps {
@@ -11,16 +11,39 @@ interface SidebarProps {
 
 export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showDropdown, setShowDropdown] = useState(false);
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listContainerRef = useRef<HTMLDivElement>(null);
 
-  // 当 selectedId 变化时，滚动到对应卡片
+  // 计算搜索结果（同时匹配name和cuisine）
+  const searchResults = useMemo(() => {
+    if (!searchQuery.trim()) return [];
+    const query = searchQuery.toLowerCase();
+    return restaurants.filter(r =>
+      r.name.toLowerCase().includes(query) ||
+      r.cuisine.toLowerCase().includes(query)
+    );
+  }, [searchQuery, restaurants]);
+
+  // 当 selectedId 变化时，滚动到对应卡片（贴顶显示，保留上边距）
   useEffect(() => {
-    if (selectedId) {
+    if (selectedId && listContainerRef.current) {
       const cardElement = cardRefs.current.get(selectedId);
       if (cardElement) {
-        cardElement.scrollIntoView({
+        const container = listContainerRef.current;
+        const containerRect = container.getBoundingClientRect();
+        const cardRect = cardElement.getBoundingClientRect();
+
+        // 计算目标位置：卡片顶部相对于容器的偏移 + 容器当前滚动位置 - 上边距(16px)
+        const targetScrollTop =
+          cardRect.top - containerRect.top + container.scrollTop - 16;
+
+        container.scrollTo({
+          top: Math.max(0, targetScrollTop),
           behavior: 'smooth',
-          block: 'center',
         });
       }
     }
@@ -35,6 +58,22 @@ export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarPr
     }
   }, [selectedId]);
 
+  // 点击外部关闭下拉
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node) &&
+        inputRef.current &&
+        !inputRef.current.contains(e.target as Node)
+      ) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   const toggleNote = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
     if (expandedId !== id) {
@@ -43,17 +82,55 @@ export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarPr
     setExpandedId(expandedId === id ? null : id);
   };
 
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+    setShowDropdown(true);
+  };
+
+  const handleResultClick = (id: string, name: string) => {
+    onSelect(id);
+    setSearchQuery(name);
+    setShowDropdown(false);
+  };
+
   return (
     <aside className="w-[450px] bg-[#faf9f7] border-r border-[#e8e6e3] flex flex-col shrink-0">
       {/* 搜索框 */}
       <div className="p-4 border-b border-[#e8e6e3]">
         <div className="relative">
           <input
+            ref={inputRef}
             type="text"
-            placeholder="搜索餐厅..."
+            placeholder="搜索餐厅或菜系..."
+            value={searchQuery}
+            onChange={handleInputChange}
+            onFocus={() => searchQuery.trim() && setShowDropdown(true)}
             className="w-full px-4 py-2 bg-white border border-[#e8e6e3] rounded-xl text-sm text-[#4a4744] placeholder:text-[#a8a5a0] focus:outline-none focus:border-[#d4cfc7]"
           />
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a8a5a0]">🔍</span>
+
+          {/* 搜索结果下拉 */}
+          {showDropdown && searchQuery.trim() && (
+            <div
+              ref={dropdownRef}
+              className="absolute top-full left-0 right-0 mt-2 bg-white border border-[#e8e6e3] rounded-xl shadow-lg max-h-60 overflow-y-auto z-50"
+            >
+              {searchResults.length > 0 ? (
+                searchResults.map((restaurant) => (
+                  <button
+                    key={restaurant.id}
+                    onClick={() => handleResultClick(restaurant.id, restaurant.name)}
+                    className="w-full px-4 py-3 text-left text-sm text-[#4a4744] hover:bg-[#f5f0e8] transition-colors border-b border-[#f0eeeb] last:border-b-0 first:rounded-t-xl last:rounded-b-xl"
+                  >
+                    <div className="font-medium">{restaurant.name}</div>
+                    <div className="text-xs text-[#a8a5a0] mt-0.5">{restaurant.cuisine} · {restaurant.district}</div>
+                  </button>
+                ))
+              ) : (
+                <div className="px-4 py-3 text-sm text-[#a8a5a0]">未找到结果</div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -68,7 +145,7 @@ export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarPr
       </div>
 
       {/* 餐厅列表 */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3">
+      <div ref={listContainerRef} className="flex-1 overflow-y-auto p-4 space-y-3">
         {restaurants.length === 0 ? (
           <div className="text-center text-[#a8a5a0] text-sm py-8">
             暂无餐厅数据
