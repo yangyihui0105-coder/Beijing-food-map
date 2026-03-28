@@ -9,24 +9,53 @@ interface SidebarProps {
   onSelect: (id: string) => void;
 }
 
+// 评分分级配置
+const RATING_LEVELS = [
+  { label: '全部', value: null },
+  { label: '夯', value: 5.0 },
+  { label: '顶级', value: 4.5 },
+  { label: '人上人', value: 4.0 },
+  { label: 'NPC', value: 3.5 },
+  { label: '拉完了', value: 3.0 },
+] as const;
+
 export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
+  const [selectedRating, setSelectedRating] = useState<number | null>(null);
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const dropdownRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listContainerRef = useRef<HTMLDivElement>(null);
 
+  // 从餐厅数据中提取所有唯一的 cuisine 类型
+  const cuisines = useMemo(() => {
+    const cuisineSet = new Set(restaurants.map(r => r.cuisine));
+    return Array.from(cuisineSet).sort();
+  }, [restaurants]);
+
   // 计算搜索结果（同时匹配name和cuisine）
   const searchResults = useMemo(() => {
-    if (!searchQuery.trim()) return [];
+    if (!searchQuery.trim()) return restaurants;
     const query = searchQuery.toLowerCase();
     return restaurants.filter(r =>
       r.name.toLowerCase().includes(query) ||
       r.cuisine.toLowerCase().includes(query)
     );
   }, [searchQuery, restaurants]);
+
+  // 组合筛选：搜索 + 评分
+  const filteredRestaurants = useMemo(() => {
+    let result = searchResults;
+
+    // 如果选了具体评分，再按评分筛选
+    if (selectedRating !== null) {
+      result = result.filter(r => r.rating === selectedRating);
+    }
+
+    return result;
+  }, [searchResults, selectedRating]);
 
   // 当 selectedId 变化时，滚动到对应卡片（贴顶显示，保留上边距）
   useEffect(() => {
@@ -93,6 +122,17 @@ export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarPr
     setShowDropdown(false);
   };
 
+  const handleCuisineClick = (cuisine: string) => {
+    setSearchQuery(cuisine);
+    setShowDropdown(true);
+  };
+
+  const handleRatingClick = (rating: number | null) => {
+    setSelectedRating(rating);
+  };
+
+  const hasInput = searchQuery.trim().length > 0;
+
   return (
     <aside className="w-[450px] bg-[#faf9f7] border-r border-[#e8e6e3] flex flex-col shrink-0">
       {/* 搜索框 */}
@@ -104,18 +144,35 @@ export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarPr
             placeholder="搜索餐厅或菜系..."
             value={searchQuery}
             onChange={handleInputChange}
-            onFocus={() => searchQuery.trim() && setShowDropdown(true)}
+            onFocus={() => setShowDropdown(true)}
             className="w-full px-4 py-2 bg-white border border-[#e8e6e3] rounded-xl text-sm text-[#4a4744] placeholder:text-[#a8a5a0] focus:outline-none focus:border-[#d4cfc7]"
           />
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a8a5a0]">🔍</span>
 
-          {/* 搜索结果下拉 */}
-          {showDropdown && searchQuery.trim() && (
+          {/* 下拉面板 */}
+          {showDropdown && (
             <div
               ref={dropdownRef}
-              className="absolute top-full left-0 right-0 mt-2 bg-white border border-[#e8e6e3] rounded-xl shadow-lg max-h-60 overflow-y-auto z-50"
+              className="absolute top-full left-0 right-0 mt-2 bg-white border border-[#e8e6e3] rounded-xl shadow-lg max-h-72 overflow-y-auto z-50"
             >
-              {searchResults.length > 0 ? (
+              {!hasInput ? (
+                // 无输入时显示推荐菜系
+                <div className="p-3">
+                  <div className="text-xs text-[#a8a5a0] mb-2 px-1.5">菜系</div>
+                  <div className="flex flex-wrap gap-2">
+                    {cuisines.map((cuisine) => (
+                      <button
+                        key={cuisine}
+                        onClick={() => handleCuisineClick(cuisine)}
+                        className="px-2.5 py-1.5 bg-[#f5f0e8] text-[#6b6864] text-xs rounded-full hover:bg-[#ebe5db] transition-colors"
+                      >
+                        {cuisine}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : searchResults.length > 0 ? (
+                // 有输入时显示搜索结果
                 searchResults.map((restaurant) => (
                   <button
                     key={restaurant.id}
@@ -127,6 +184,7 @@ export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarPr
                   </button>
                 ))
               ) : (
+                // 无匹配结果
                 <div className="px-4 py-3 text-sm text-[#a8a5a0]">未找到结果</div>
               )}
             </div>
@@ -134,24 +192,33 @@ export default function Sidebar({ restaurants, selectedId, onSelect }: SidebarPr
         </div>
       </div>
 
-      {/* 分类标签 */}
+      {/* 评分筛选标签 */}
       <div className="p-4 border-b border-[#e8e6e3]">
         <div className="flex flex-wrap gap-2">
-          <span className="px-3 py-1 bg-[#f5f0e8] text-[#8b8680] text-xs rounded-full">全部</span>
-          <span className="px-3 py-1 bg-white border border-[#e8e6e3] text-[#a8a5a0] text-xs rounded-full">中餐</span>
-          <span className="px-3 py-1 bg-white border border-[#e8e6e3] text-[#a8a5a0] text-xs rounded-full">日料</span>
-          <span className="px-3 py-1 bg-white border border-[#e8e6e3] text-[#a8a5a0] text-xs rounded-full">西餐</span>
+          {RATING_LEVELS.map((level) => (
+            <button
+              key={level.label}
+              onClick={() => handleRatingClick(level.value)}
+              className={`px-3 py-1 text-xs rounded-full transition-colors ${
+                selectedRating === level.value
+                  ? 'bg-[#f5f0e8] text-[#8b8680]'
+                  : 'bg-white border border-[#e8e6e3] text-[#a8a5a0] hover:bg-[#faf9f7]'
+              }`}
+            >
+              {level.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* 餐厅列表 */}
+      {/* 餐厅列表（使用筛选后的数据） */}
       <div ref={listContainerRef} className="flex-1 overflow-y-auto p-4 space-y-3">
-        {restaurants.length === 0 ? (
+        {filteredRestaurants.length === 0 ? (
           <div className="text-center text-[#a8a5a0] text-sm py-8">
-            暂无餐厅数据
+            暂无符合条件的餐厅
           </div>
         ) : (
-          restaurants.map((restaurant) => (
+          filteredRestaurants.map((restaurant) => (
             <div
               key={restaurant.id}
               ref={(el) => {
