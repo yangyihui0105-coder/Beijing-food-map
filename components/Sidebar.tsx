@@ -14,12 +14,21 @@ interface SidebarProps {
 // 评分分级配置
 const RATING_LEVELS = [
   { label: '全部', value: null },
-  { label: '夯', value: 5.0 },
-  { label: '顶级', value: 4.5 },
-  { label: '人上人', value: 4.0 },
-  { label: 'NPC', value: 3.5 },
-  { label: '拉完了', value: 3.0 },
+  { label: '夯-5', value: 5.0 },
+  { label: '顶级-4.5', value: 4.5 },
+  { label: '人上人-4', value: 4.0 },
+  { label: 'NPC-3.5', value: 3.5 },
+  { label: '拉完了-3', value: 3.0 },
 ] as const;
+
+// rating数字转文字标签的映射
+const RATING_LABEL_MAP: Record<number, string> = {
+  5.0: '夯',
+  4.5: '顶级',
+  4.0: '人上人',
+  3.5: 'NPC',
+  3.0: '拉完了',
+};
 
 export default function Sidebar({
   restaurants,
@@ -52,9 +61,10 @@ export default function Sidebar({
     );
   }, [searchQuery, restaurants]);
 
-  // 组合筛选：搜索 + 评分
+  // 主列表筛选：只受评分筛选影响，不受搜索影响
+  // 搜索只用于下拉面板快速定位，不用于过滤主列表
   const filteredRestaurants = useMemo(() => {
-    let result = searchResults;
+    let result = restaurants;
 
     // 如果选了具体评分，再按评分筛选
     if (selectedRating !== null) {
@@ -62,7 +72,7 @@ export default function Sidebar({
     }
 
     return result;
-  }, [searchResults, selectedRating]);
+  }, [restaurants, selectedRating]);
 
   // 当 selectedId 变化时，滚动到对应卡片
   useEffect(() => {
@@ -131,7 +141,8 @@ export default function Sidebar({
 
   const handleResultClick = (id: string, name: string) => {
     onSelect(id);
-    setSearchQuery(name);
+    // 清空搜索框并关闭下拉，搜索只用于定位，不影响主列表
+    setSearchQuery('');
     setShowDropdown(false);
   };
 
@@ -147,7 +158,7 @@ export default function Sidebar({
   const hasInput = searchQuery.trim().length > 0;
 
   return (
-    <aside className="w-[450px] bg-[#faf9f7] border-r border-[#e8e6e3] flex flex-col shrink-0">
+    <aside className="w-[460px] bg-[#faf9f7] border-r border-[#e8e6e3] flex flex-col shrink-0">
       {/* 搜索框 */}
       <div className="px-4 py-3 border-b border-[#e8e6e3]">
         <div className="relative">
@@ -192,7 +203,10 @@ export default function Sidebar({
                     onClick={() => handleResultClick(restaurant.id, restaurant.name)}
                     className="w-full px-4 py-3 text-left text-sm text-[#4a4744] hover:bg-[#f5f0e8] transition-colors border-b border-[#f0eeeb] last:border-b-0 first:rounded-t-xl last:rounded-b-xl"
                   >
-                    <div className="font-medium">{restaurant.name}</div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-medium truncate flex-1">{restaurant.name}</div>
+                      <div className="text-amber-500 text-xs shrink-0">★ {RATING_LABEL_MAP[restaurant.rating] || restaurant.rating}</div>
+                    </div>
                     <div className="text-xs text-[#a8a5a0] mt-0.5">{restaurant.cuisine} · {restaurant.district}</div>
                   </button>
                 ))
