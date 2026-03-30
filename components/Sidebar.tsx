@@ -158,7 +158,7 @@ export default function Sidebar({
   const hasInput = searchQuery.trim().length > 0;
 
   return (
-    <aside className="w-[460px] bg-[#faf9f7] border-r border-[#e8e6e3] flex flex-col shrink-0">
+    <aside className="w-[50%] bg-[#faf9f7] border-r border-[#e8e6e3] flex flex-col shrink-0">
       {/* 搜索框 */}
       <div className="px-4 py-3 border-b border-[#e8e6e3]">
         <div className="relative">
@@ -263,22 +263,23 @@ export default function Sidebar({
               <div className="flex items-start justify-between">
                 <div className="min-w-0">
                   <h3 className="font-medium text-[#4a4744]">{restaurant.name}</h3>
-                  <div className="flex items-center gap-1.5 mt-1">
-                    <p className="text-xs text-[#a8a5a0] truncate">
+                  <div className="mt-1 flex items-center gap-1 min-w-0">
+                    <span className="text-xs text-[#a8a5a0] truncate leading-none">
                       {restaurant.cuisine} · {restaurant.address}
-                    </p>
+                    </span>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        const searchUrl = `https://www.dianping.com/search/keyword/2/0_${encodeURIComponent(restaurant.name)}`;
-                        window.open(searchUrl, '_blank', 'noopener,noreferrer');
+                        window.open(
+                          `https://www.dianping.com/search/keyword/2/0_${encodeURIComponent(restaurant.name)}`,
+                          "_blank",
+                          "noopener,noreferrer"
+                        );
                       }}
-                      className="text-[#c2beb8] hover:text-[#8b8680] transition-colors shrink-0"
-                      title="在大众点评搜索"
+                      className="shrink-0 inline-flex items-center justify-center opacity-70 transition-transform transition-opacity duration-150 hover:scale-110 hover:opacity-100"
+                      title="打开大众点评"
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M7 7h10v10"/><path d="M7 17 17 7"/>
-                      </svg>
+                      <span className="text-[0.8em] truncate">🔗</span>
                     </button>
                   </div>
                 </div>

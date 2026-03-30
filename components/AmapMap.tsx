@@ -136,6 +136,9 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
           marker.setOptions({
             radius: 6,
             fillOpacity: 1,
+            strokeColor: '#ffffff',
+          strokeWeight: 1.5,
+          strokeOpacity: 2,
           });
         }
       });
@@ -203,7 +206,7 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
       if (restaurant) {
         const gcjLng = restaurant.longitude;
         const gcjLat = restaurant.latitude;
-        map.setZoomAndCenter(15, [gcjLng, gcjLat], true, 800);
+        map.setZoomAndCenter(14, [gcjLng, gcjLat], true, 800);
       }
     }
   }, [selectedId, isMapReady]);
