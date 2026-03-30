@@ -113,11 +113,11 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
       // 使用 CircleMarker 实现圆点效果
       const marker = new AMap.CircleMarker({
         center: [gcjLng, gcjLat],
-        radius: 5,
+        radius: 4.5,
         fillColor: '#f59e0b',
-        fillOpacity: 0.92,
+        fillOpacity: 0.9,
         strokeColor: '#ffffff',
-        strokeWeight: 2,
+        strokeWeight: 1.5,
         strokeOpacity: 1,
         cursor: 'pointer',
         extData: { id: restaurant.id },
@@ -134,7 +134,7 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
         const isSelected = selectedId === restaurant.id;
         if (!isSelected) {
           marker.setOptions({
-            radius: 6.5,
+            radius: 6,
             fillOpacity: 1,
           });
         }
@@ -145,8 +145,8 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
         const isSelected = selectedId === restaurant.id;
         if (!isSelected) {
           marker.setOptions({
-            radius: 5,
-            fillOpacity: 0.92,
+            radius: 4.5,
+            fillOpacity: 0.9,
           });
         }
       });
@@ -165,11 +165,11 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
         const extData = marker.getExtData();
         const isSelected = initialSelectedId === extData?.id;
         marker.setOptions({
-          radius: isSelected ? 6.5 : 5,
-          fillColor: isSelected ? '#ff9419' : '#f59e0b',
-          fillOpacity: isSelected ? 1 : 0.92,
+          radius: isSelected ? 6 : 4.5,
+          fillColor: isSelected ? '#ea580c' : '#f59e0b',
+          fillOpacity: isSelected ? 1 : 0.9,
           strokeColor: '#ffffff',
-          strokeWeight: 2,
+          strokeWeight: isSelected ? 2 : 1.5,
           strokeOpacity: 1,
         });
       });
@@ -186,13 +186,14 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
       const isSelected = selectedId === extData?.id;
 
       marker.setOptions({
-        radius: isSelected ? 6.5 : 5,
-        fillColor: isSelected ? '#ff9419' : '#f59e0b',
-        fillOpacity: isSelected ? 1 : 0.92,
+        radius: isSelected ? 6 : 4.5,
+        fillColor: isSelected ? '#eb6720' : '#f59e0b',
+        fillOpacity: isSelected ? 1 : 0.9,
         strokeColor: '#ffffff',
-        strokeWeight: 2,
+        strokeWeight: isSelected ? 2 : 1.5,
         strokeOpacity: 1,
       });
+
     });
 
     // 飞到选中的餐厅

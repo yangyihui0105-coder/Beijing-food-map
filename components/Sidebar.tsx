@@ -261,16 +261,31 @@ export default function Sidebar({
               }`}
             >
               <div className="flex items-start justify-between">
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-medium text-[#4a4744]">{restaurant.name}</h3>
-                  <p className="text-xs text-[#a8a5a0] mt-1">
-                    {restaurant.cuisine} · {restaurant.address}
-                  </p>
+                  <div className="flex items-center gap-1.5 mt-1">
+                    <p className="text-xs text-[#a8a5a0] truncate">
+                      {restaurant.cuisine} · {restaurant.address}
+                    </p>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const searchUrl = `https://www.dianping.com/search/keyword/2/0_${encodeURIComponent(restaurant.name)}`;
+                        window.open(searchUrl, '_blank', 'noopener,noreferrer');
+                      }}
+                      className="text-[#c2beb8] hover:text-[#8b8680] transition-colors shrink-0"
+                      title="在大众点评搜索"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M7 7h10v10"/><path d="M7 17 17 7"/>
+                      </svg>
+                    </button>
+                  </div>
                 </div>
                 <span className="text-amber-500 text-sm">★ {restaurant.rating}</span>
               </div>
 
-              {/* 备注展开/收起 */}
+              {/* 展开备注按钮 */}
               {restaurant.note && (
                 <div className="mt-3">
                   <button
@@ -282,15 +297,18 @@ export default function Sidebar({
                       ▼
                     </span>
                   </button>
+                </div>
+              )}
 
-                  <div
-                    className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                      expandedId === restaurant.id ? 'max-h-40 opacity-100 mt-2' : 'max-h-0 opacity-0'
-                    }`}
-                  >
-                    <div className="bg-[#f5f0e8] rounded-lg p-3 text-xs text-[#6b6864] leading-relaxed overflow-y-auto max-h-32 whitespace-pre-line">
-                      {restaurant.note}
-                    </div>
+              {/* 备注内容 */}
+              {restaurant.note && (
+                <div
+                  className={`overflow-hidden transition-all duration-300 ease-in-out ${
+                    expandedId === restaurant.id ? 'max-h-40 opacity-100 mt-2' : 'max-h-0 opacity-0'
+                  }`}
+                >
+                  <div className="bg-[#f5f0e8] rounded-lg p-3 text-xs text-[#6b6864] leading-relaxed overflow-y-auto max-h-32 whitespace-pre-line">
+                    {restaurant.note}
                   </div>
                 </div>
               )}
