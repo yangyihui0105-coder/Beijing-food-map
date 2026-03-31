@@ -1,29 +1,63 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: 36 33% 97%;
+  --foreground: 30 10% 20%;
+
+  --card: 36 30% 98%;
+  --card-foreground: 30 10% 20%;
+
+  --primary: 40 55% 58%;
+  --primary-foreground: 42 40% 97%;
+
+  --secondary: 42 25% 92%;
+  --secondary-foreground: 38 12% 30%;
+
+  --muted: 40 18% 93%;
+  --muted-foreground: 38 8% 55%;
+
+  --accent: 42 35% 88%;
+  --accent-foreground: 40 40% 35%;
+
+  --border: 40 18% 88%;
+  --input: 40 18% 88%;
+  --ring: 40 55% 58%;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-mono: monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
   font-family: Arial, Helvetica, sans-serif;
 }
+
+
 
 /* ============================================
    固定左下角信息卡片

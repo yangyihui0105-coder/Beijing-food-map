@@ -1,21 +1,167 @@
 'use client';
 
+import { useState, useRef, useEffect, useMemo } from 'react';
+import { Restaurant } from '@/types/restaurant';
+import { MapPin, Search } from "lucide-react";
+
 interface TopBarProps {
+  restaurants: Restaurant[];
   visitedCount: number;
+  onSearchSelect: (id: string) => void;
 }
 
-export default function TopBar({ visitedCount }: TopBarProps) {
+// rating数字转文字标签的映射
+const RATING_LABEL_MAP: Record<number, string> = {
+  5.0: '夯',
+  4.5: '顶级',
+  4.0: '人上人',
+  3.5: 'NPC',
+  3.0: '拉完了',
+};
+
+export default function TopBar({ restaurants, visitedCount, onSearchSelect }: TopBarProps) {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showDropdown, setShowDropdown] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const cuisines = useMemo(() => {
+    const cuisineSet = new Set(restaurants.map((r) => r.cuisine));
+    return Array.from(cuisineSet).sort();
+  }, [restaurants]);
+
+  const searchResults = useMemo(() => {
+    if (!searchQuery.trim()) return restaurants;
+    const query = searchQuery.toLowerCase();
+    return restaurants.filter(
+      (r) =>
+        r.name.toLowerCase().includes(query) ||
+        r.cuisine.toLowerCase().includes(query)
+    );
+  }, [searchQuery, restaurants]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node) &&
+        inputRef.current &&
+        !inputRef.current.contains(e.target as Node)
+      ) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+    setShowDropdown(true);
+  };
+
+  const handleResultClick = (id: string) => {
+    onSearchSelect(id);
+    setSearchQuery('');
+    setShowDropdown(false);
+  };
+
+  const handleCuisineClick = (cuisine: string) => {
+    setSearchQuery(cuisine);
+    setShowDropdown(true);
+  };
+
+  const hasInput = searchQuery.trim().length > 0;
+
   return (
-    <header className="h-10 bg-[#6f4735] border-b border-[#e8e6e3] flex items-center justify-between px-6 shrink-0">
-      <div className="flex items-center gap-2.5">
-        <span className="text-lg opacity-90">🍽️</span>
-        <h1 className="text-base font-medium text-white">
-          <span className="italic font-light mr-1">Eva's</span>北京餐厅地图
-        </h1>
+  <header className="h-15 shrink-0 border-b border-[rgba(226,221,213,0.62)] bg-[rgba(250,249,247,0.88)] backdrop-blur-sm">
+    <div className="flex h-full items-center px-4">
+      {/* 左侧：标题 */}
+      <div className="flex w-[260px] items-center gap-2.5">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[rgba(212,184,107,0.12)]">
+          <MapPin className="h-4 w-4 text-[rgb(201,166,86)] stroke-[2]" />
+        </div>
+          <div className="leading-[1.15]">
+          <h1 className="font-serif text-[16px] font-medium text-[#2f2c28]">
+            Eva&apos;s Beijing Food Map
+          </h1>
+          <p className="mt-0.5 text-[11px] text-[#8b8680]">
+            北京餐厅打卡地图
+          </p>
+        </div>
       </div>
-      <div className="text-xs text-white/85">
-        已吃<span className="font-medium text-white mx-0.5">{visitedCount}</span>家餐厅❤️
+
+      {/* 中间：搜索框 */}
+      <div className="flex flex-1 justify-center px-5">
+      <div className="relative w-full max-w-[560px]">
+        <Search className="pointer-events-none absolute left-4 top-[47%] h-[15px] w-[15px] -translate-y-1/2 text-[#958F83]" />
+        <input
+          ref={inputRef}
+          type="text"
+          placeholder="搜索餐厅名称或菜系..."
+          value={searchQuery}
+          onChange={handleInputChange}
+          onFocus={() => setShowDropdown(true)}
+          className="h-8 w-full rounded-full border border-[rgba(226,221,213,0.62)] bg-[#F4F1ED] pl-10 pr-4 text-[13px] text-[#5a544d] placeholder:text-[#b8b2a8] focus:outline-none focus:border-[rgba(212,184,107,0.38)] focus:ring-2 focus:ring-[rgba(212,184,107,0.14)]"
+        />
+
+          {showDropdown && (
+            <div
+              ref={dropdownRef}
+              className="absolute left-0 right-0 top-full z-[9999] mt-2 max-h-72 overflow-y-auto rounded-2xl border border-[rgba(232,230,227,0.95)] bg-[rgba(250,249,247,0.98)] shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
+            >
+              {!hasInput ? (
+                <div className="p-3">
+                  <div className="mb-2 px-1.5 text-xs text-[#8b8680]">菜系</div>
+                  <div className="flex flex-wrap gap-2">
+                    {cuisines.map((cuisine) => (
+                      <button
+                        key={cuisine}
+                        onClick={() => handleCuisineClick(cuisine)}
+                        className="rounded-full bg-[#f5f0e8] px-2.5 py-1 text-xs text-[#6b6864] transition-colors hover:bg-[#ebe5db]"
+                      >
+                        {cuisine}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : searchResults.length > 0 ? (
+                searchResults.map((restaurant) => (
+                  <button
+                    key={restaurant.id}
+                    onClick={() => handleResultClick(restaurant.id)}
+                    className="w-full border-b border-[rgba(240,238,235,0.9)] px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-[#f8f4ee]"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex-1 truncate text-sm font-medium text-[#4a4744]">
+                        {restaurant.name}
+                      </div>
+                      <div className="shrink-0 text-xs text-amber-500">
+                        ★ {RATING_LABEL_MAP[restaurant.rating] || restaurant.rating}
+                      </div>
+                    </div>
+                    <div className="mt-0.5 text-xs text-[#8b8680]">
+                      {restaurant.cuisine} · {restaurant.district}
+                    </div>
+                  </button>
+                ))
+              ) : (
+                <div className="px-4 py-3 text-sm text-[#8b8680]">未找到结果</div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
-    </header>
-  );
+
+      {/* 右侧：统计 */}
+      <div className="flex w-[180px] items-center justify-end gap-2 text-xs text-[#8b8680]">
+        <span className="h-2 w-2 rounded-full bg-[rgb(191,199,174)]" />
+        <span>已打卡</span>
+        <span className="font-medium text-[#2f2c28]">
+          {visitedCount}/{restaurants.length}
+        </span>
+      </div>
+    </div>
+  </header>
+);
 }

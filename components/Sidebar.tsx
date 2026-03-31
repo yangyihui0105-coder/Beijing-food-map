@@ -38,31 +38,10 @@ export default function Sidebar({
   onRatingChange
 }: SidebarProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [showDropdown, setShowDropdown] = useState(false);
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
   const listContainerRef = useRef<HTMLDivElement>(null);
 
-  // 从餐厅数据中提取所有唯一的 cuisine 类型
-  const cuisines = useMemo(() => {
-    const cuisineSet = new Set(restaurants.map(r => r.cuisine));
-    return Array.from(cuisineSet).sort();
-  }, [restaurants]);
-
-  // 计算搜索结果（同时匹配name和cuisine）
-  const searchResults = useMemo(() => {
-    if (!searchQuery.trim()) return restaurants;
-    const query = searchQuery.toLowerCase();
-    return restaurants.filter(r =>
-      r.name.toLowerCase().includes(query) ||
-      r.cuisine.toLowerCase().includes(query)
-    );
-  }, [searchQuery, restaurants]);
-
-  // 主列表筛选：只受评分筛选影响，不受搜索影响
-  // 搜索只用于下拉面板快速定位，不用于过滤主列表
+  // 主列表筛选：只受评分筛选影响
   const filteredRestaurants = useMemo(() => {
     let result = restaurants;
 
@@ -110,22 +89,6 @@ export default function Sidebar({
     }
   }, [selectedId]);
 
-  // 点击外部关闭下拉
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target as Node) &&
-        inputRef.current &&
-        !inputRef.current.contains(e.target as Node)
-      ) {
-        setShowDropdown(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
   const toggleNote = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
     if (expandedId !== id) {
@@ -134,91 +97,12 @@ export default function Sidebar({
     setExpandedId(expandedId === id ? null : id);
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
-    setShowDropdown(true);
-  };
-
-  const handleResultClick = (id: string, name: string) => {
-    onSelect(id);
-    // 清空搜索框并关闭下拉，搜索只用于定位，不影响主列表
-    setSearchQuery('');
-    setShowDropdown(false);
-  };
-
-  const handleCuisineClick = (cuisine: string) => {
-    setSearchQuery(cuisine);
-    setShowDropdown(true);
-  };
-
   const handleRatingClick = (rating: number | null) => {
     onRatingChange(rating);
   };
 
-  const hasInput = searchQuery.trim().length > 0;
-
   return (
     <aside className="w-[50%] bg-[#faf9f7] border-r border-[#e8e6e3] flex flex-col shrink-0">
-      {/* 搜索框 */}
-      <div className="px-4 py-3 border-b border-[#e8e6e3]">
-        <div className="relative">
-          <input
-            ref={inputRef}
-            type="text"
-            placeholder="搜索餐厅或菜系..."
-            value={searchQuery}
-            onChange={handleInputChange}
-            onFocus={() => setShowDropdown(true)}
-            className="w-full px-4 py-1.5 bg-white border border-[#e8e6e3] rounded-xl text-sm text-[#4a4744] placeholder:text-[#a8a5a0] focus:outline-none focus:border-[#d4cfc7]"
-          />
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#a8a5a0]">🔍</span>
-
-          {/* 下拉面板 */}
-          {showDropdown && (
-            <div
-              ref={dropdownRef}
-              className="absolute top-full left-0 right-0 mt-2 bg-white border border-[#e8e6e3] rounded-xl shadow-lg max-h-72 overflow-y-auto z-50"
-            >
-              {!hasInput ? (
-                // 无输入时显示推荐菜系
-                <div className="p-3">
-                  <div className="text-xs text-[#a8a5a0] mb-2 px-1.5">菜系</div>
-                  <div className="flex flex-wrap gap-2">
-                    {cuisines.map((cuisine) => (
-                      <button
-                        key={cuisine}
-                        onClick={() => handleCuisineClick(cuisine)}
-                        className="px-2.5 py-1.5 bg-[#f5f0e8] text-[#6b6864] text-xs rounded-full hover:bg-[#ebe5db] transition-colors"
-                      >
-                        {cuisine}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : searchResults.length > 0 ? (
-                // 有输入时显示搜索结果
-                searchResults.map((restaurant) => (
-                  <button
-                    key={restaurant.id}
-                    onClick={() => handleResultClick(restaurant.id, restaurant.name)}
-                    className="w-full px-4 py-3 text-left text-sm text-[#4a4744] hover:bg-[#f5f0e8] transition-colors border-b border-[#f0eeeb] last:border-b-0 first:rounded-t-xl last:rounded-b-xl"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="font-medium truncate flex-1">{restaurant.name}</div>
-                      <div className="text-amber-500 text-xs shrink-0">★ {RATING_LABEL_MAP[restaurant.rating] || restaurant.rating}</div>
-                    </div>
-                    <div className="text-xs text-[#a8a5a0] mt-0.5">{restaurant.cuisine} · {restaurant.district}</div>
-                  </button>
-                ))
-              ) : (
-                // 无匹配结果
-                <div className="px-4 py-3 text-sm text-[#a8a5a0]">未找到结果</div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-
       {/* 评分筛选标签 */}
       <div className="px-4 py-3 border-b border-[#e8e6e3]">
         <div className="flex flex-wrap gap-2">

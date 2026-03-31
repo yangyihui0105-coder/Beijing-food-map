@@ -1,0 +1,320 @@
+[05:26:38.733] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:38.745] Server  ERROR   TurbopackInternalError: Failed to write app endpoint /page
+
+Caused by:
+- [project]/app/globals.css [app-client] (css)
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+
+Debug info:
+- Execution of get_written_endpoint_with_issues_operation failed
+- Execution of endpoint_write_to_disk failed
+- Execution of <AppEndpoint as Endpoint>::output failed
+- Failed to write app endpoint /page
+- Execution of AppEndpoint::output failed
+- Execution of AppProject::app_module_graphs failed
+- Execution of *<AppEndpoint as Endpoint>::additional_entries failed
+- Execution of *ModuleGraph::from_graphs failed
+- Execution of SingleModuleGraph::new_with_entries_visited_intern failed
+- [project]/app/globals.css [app-client] (css)
+- Execution of primary_chunkable_referenced_modules failed
+- Execution of <CssModuleAsset as Module>::references failed
+- Execution of parse_css failed
+- Execution of <PostCssTransformedAsset as Asset>::content failed
+- Execution of PostCssTransformedAsset::process failed
+- Execution of evaluate_webpack_loader failed
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+  Process output:
+  
+  Process error output:
+[05:26:38.782] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:38.816] Server  ERROR   Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:40.736] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:40.739] Server  ERROR   TurbopackInternalError: Failed to write app endpoint /page
+
+Caused by:
+- [project]/app/globals.css [app-client] (css)
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+
+Debug info:
+- Execution of get_written_endpoint_with_issues_operation failed
+- Execution of endpoint_write_to_disk failed
+- Execution of <AppEndpoint as Endpoint>::output failed
+- Failed to write app endpoint /page
+- Execution of AppEndpoint::output failed
+- Execution of AppProject::app_module_graphs failed
+- Execution of *<AppEndpoint as Endpoint>::additional_entries failed
+- Execution of *ModuleGraph::from_graphs failed
+- Execution of SingleModuleGraph::new_with_entries_visited_intern failed
+- [project]/app/globals.css [app-client] (css)
+- Execution of primary_chunkable_referenced_modules failed
+- Execution of <CssModuleAsset as Module>::references failed
+- Execution of parse_css failed
+- Execution of <PostCssTransformedAsset as Asset>::content failed
+- Execution of PostCssTransformedAsset::process failed
+- Execution of evaluate_webpack_loader failed
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+  Process output:
+  
+  Process error output:
+[05:26:40.760] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:40.782] Server  ERROR   Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:42.745] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:42.749] Server  ERROR   TurbopackInternalError: Failed to write app endpoint /page
+
+Caused by:
+- [project]/app/globals.css [app-client] (css)
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+
+Debug info:
+- Execution of get_written_endpoint_with_issues_operation failed
+- Execution of endpoint_write_to_disk failed
+- Execution of <AppEndpoint as Endpoint>::output failed
+- Failed to write app endpoint /page
+- Execution of AppEndpoint::output failed
+- Execution of AppProject::app_module_graphs failed
+- Execution of *<AppEndpoint as Endpoint>::additional_entries failed
+- Execution of *ModuleGraph::from_graphs failed
+- Execution of SingleModuleGraph::new_with_entries_visited_intern failed
+- [project]/app/globals.css [app-client] (css)
+- Execution of primary_chunkable_referenced_modules failed
+- Execution of <CssModuleAsset as Module>::references failed
+- Execution of parse_css failed
+- Execution of <PostCssTransformedAsset as Asset>::content failed
+- Execution of PostCssTransformedAsset::process failed
+- Execution of evaluate_webpack_loader failed
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+  Process output:
+  
+  Process error output:
+[05:26:42.779] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:42.812] Server  ERROR   Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:44.744] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:44.746] Server  ERROR   TurbopackInternalError: Failed to write app endpoint /page
+
+Caused by:
+- [project]/app/globals.css [app-client] (css)
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+
+Debug info:
+- Execution of get_written_endpoint_with_issues_operation failed
+- Execution of endpoint_write_to_disk failed
+- Execution of <AppEndpoint as Endpoint>::output failed
+- Failed to write app endpoint /page
+- Execution of AppEndpoint::output failed
+- Execution of AppProject::app_module_graphs failed
+- Execution of *<AppEndpoint as Endpoint>::additional_entries failed
+- Execution of *ModuleGraph::from_graphs failed
+- Execution of SingleModuleGraph::new_with_entries_visited_intern failed
+- [project]/app/globals.css [app-client] (css)
+- Execution of primary_chunkable_referenced_modules failed
+- Execution of <CssModuleAsset as Module>::references failed
+- Execution of parse_css failed
+- Execution of <PostCssTransformedAsset as Asset>::content failed
+- Execution of PostCssTransformedAsset::process failed
+- Execution of evaluate_webpack_loader failed
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+  Process output:
+  
+  Process error output:
+[05:26:44.784] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:44.825] Server  ERROR   Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:46.724] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:46.735] Server  ERROR   TurbopackInternalError: Failed to write app endpoint /page
+
+Caused by:
+- [project]/app/globals.css [app-client] (css)
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+
+Debug info:
+- Execution of get_written_endpoint_with_issues_operation failed
+- Execution of endpoint_write_to_disk failed
+- Execution of <AppEndpoint as Endpoint>::output failed
+- Failed to write app endpoint /page
+- Execution of AppEndpoint::output failed
+- Execution of AppProject::app_module_graphs failed
+- Execution of *<AppEndpoint as Endpoint>::additional_entries failed
+- Execution of *ModuleGraph::from_graphs failed
+- Execution of SingleModuleGraph::new_with_entries_visited_intern failed
+- [project]/app/globals.css [app-client] (css)
+- Execution of primary_chunkable_referenced_modules failed
+- Execution of <CssModuleAsset as Module>::references failed
+- Execution of parse_css failed
+- Execution of <PostCssTransformedAsset as Asset>::content failed
+- Execution of PostCssTransformedAsset::process failed
+- Execution of evaluate_webpack_loader failed
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+  Process output:
+  
+  Process error output:
+[05:26:46.767] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:46.809] Server  ERROR   Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:48.725] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:48.727] Server  ERROR   TurbopackInternalError: Failed to write app endpoint /page
+
+Caused by:
+- [project]/app/globals.css [app-client] (css)
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+
+Debug info:
+- Execution of get_written_endpoint_with_issues_operation failed
+- Execution of endpoint_write_to_disk failed
+- Execution of <AppEndpoint as Endpoint>::output failed
+- Failed to write app endpoint /page
+- Execution of AppEndpoint::output failed
+- Execution of AppProject::app_module_graphs failed
+- Execution of *<AppEndpoint as Endpoint>::additional_entries failed
+- Execution of *ModuleGraph::from_graphs failed
+- Execution of SingleModuleGraph::new_with_entries_visited_intern failed
+- [project]/app/globals.css [app-client] (css)
+- Execution of primary_chunkable_referenced_modules failed
+- Execution of <CssModuleAsset as Module>::references failed
+- Execution of parse_css failed
+- Execution of <PostCssTransformedAsset as Asset>::content failed
+- Execution of PostCssTransformedAsset::process failed
+- Execution of evaluate_webpack_loader failed
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+  Process output:
+  
+  Process error output:
+[05:26:48.760] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:48.781] Server  ERROR   Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:50.734] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:50.737] Server  ERROR   TurbopackInternalError: Failed to write app endpoint /page
+
+Caused by:
+- [project]/app/globals.css [app-client] (css)
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+
+Debug info:
+- Execution of get_written_endpoint_with_issues_operation failed
+- Execution of endpoint_write_to_disk failed
+- Execution of <AppEndpoint as Endpoint>::output failed
+- Failed to write app endpoint /page
+- Execution of AppEndpoint::output failed
+- Execution of AppProject::app_module_graphs failed
+- Execution of *<AppEndpoint as Endpoint>::additional_entries failed
+- Execution of *ModuleGraph::from_graphs failed
+- Execution of SingleModuleGraph::new_with_entries_visited_intern failed
+- [project]/app/globals.css [app-client] (css)
+- Execution of primary_chunkable_referenced_modules failed
+- Execution of <CssModuleAsset as Module>::references failed
+- Execution of parse_css failed
+- Execution of <PostCssTransformedAsset as Asset>::content failed
+- Execution of PostCssTransformedAsset::process failed
+- Execution of evaluate_webpack_loader failed
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+  Process output:
+  
+  Process error output:
+[05:26:50.768] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:50.794] Server  ERROR   Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:52.734] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:52.736] Server  ERROR   TurbopackInternalError: Failed to write app endpoint /page
+
+Caused by:
+- [project]/app/globals.css [app-client] (css)
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+
+Debug info:
+- Execution of get_written_endpoint_with_issues_operation failed
+- Execution of endpoint_write_to_disk failed
+- Execution of <AppEndpoint as Endpoint>::output failed
+- Failed to write app endpoint /page
+- Execution of AppEndpoint::output failed
+- Execution of AppProject::app_module_graphs failed
+- Execution of *<AppEndpoint as Endpoint>::additional_entries failed
+- Execution of *ModuleGraph::from_graphs failed
+- Execution of SingleModuleGraph::new_with_entries_visited_intern failed
+- [project]/app/globals.css [app-client] (css)
+- Execution of primary_chunkable_referenced_modules failed
+- Execution of <CssModuleAsset as Module>::references failed
+- Execution of parse_css failed
+- Execution of <PostCssTransformedAsset as Asset>::content failed
+- Execution of PostCssTransformedAsset::process failed
+- Execution of evaluate_webpack_loader failed
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+  Process output:
+  
+  Process error output:
+[05:26:52.766] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:52.794] Server  ERROR   Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:54.278] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:54.286] Server  ERROR   TurbopackInternalError: Failed to write app endpoint /page
+
+Caused by:
+- [project]/app/globals.css [app-client] (css)
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+
+Debug info:
+- Execution of get_written_endpoint_with_issues_operation failed
+- Execution of endpoint_write_to_disk failed
+- Execution of <AppEndpoint as Endpoint>::output failed
+- Failed to write app endpoint /page
+- Execution of AppEndpoint::output failed
+- Execution of AppProject::app_module_graphs failed
+- Execution of *<AppEndpoint as Endpoint>::additional_entries failed
+- Execution of *ModuleGraph::from_graphs failed
+- Execution of SingleModuleGraph::new_with_entries_visited_intern failed
+- [project]/app/globals.css [app-client] (css)
+- Execution of primary_chunkable_referenced_modules failed
+- Execution of <CssModuleAsset as Module>::references failed
+- Execution of parse_css failed
+- Execution of <PostCssTransformedAsset as Asset>::content failed
+- Execution of PostCssTransformedAsset::process failed
+- Execution of evaluate_webpack_loader failed
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+  Process output:
+  
+  Process error output:
+[05:26:54.312] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:54.340] Server  ERROR   Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:54.759] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:54.763] Server  ERROR   TurbopackInternalError: Failed to write app endpoint /page
+
+Caused by:
+- [project]/app/globals.css [app-client] (css)
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+
+Debug info:
+- Execution of get_written_endpoint_with_issues_operation failed
+- Execution of endpoint_write_to_disk failed
+- Execution of <AppEndpoint as Endpoint>::output failed
+- Failed to write app endpoint /page
+- Execution of AppEndpoint::output failed
+- Execution of AppProject::app_module_graphs failed
+- Execution of *<AppEndpoint as Endpoint>::additional_entries failed
+- Execution of *ModuleGraph::from_graphs failed
+- Execution of SingleModuleGraph::new_with_entries_visited_intern failed
+- [project]/app/globals.css [app-client] (css)
+- Execution of primary_chunkable_referenced_modules failed
+- Execution of <CssModuleAsset as Module>::references failed
+- Execution of parse_css failed
+- Execution of <PostCssTransformedAsset as Asset>::content failed
+- Execution of PostCssTransformedAsset::process failed
+- Execution of evaluate_webpack_loader failed
+- creating new process
+- node process exited before we could connect to it with exit code: 0xc0000142
+  Process output:
+  
+  Process error output:
+[05:26:54.804] Server  ERROR   ⨯ Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'
+[05:26:54.841] Server  ERROR   Error: ENOENT: no such file or directory, open 'C:\Users\Eva Yang\beijing-food-map\.next\dev\server\pages\_app\build-manifest.json'

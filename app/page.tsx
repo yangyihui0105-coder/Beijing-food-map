@@ -64,7 +64,11 @@ export default function Home() {
 
   return (
     <div className="h-screen w-full flex flex-col bg-[#f5f3f0]">
-      <TopBar visitedCount={visitedCount} />
+      <TopBar
+        restaurants={restaurants}
+        visitedCount={visitedCount}
+        onSearchSelect={handleSelect}
+      />
       <div className="flex-1 flex overflow-hidden">
         <Sidebar
           restaurants={restaurants}
