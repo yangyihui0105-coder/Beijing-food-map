@@ -94,6 +94,16 @@ export default function Sidebar({
     onRatingChange(rating);
   };
 
+
+  const getRatingColor = (rating: number) => {
+  if (rating === 5.0) return 'text-[#d59a3a]';
+  if (rating === 4.5) return 'text-[#d6b156]';
+  if (rating === 4.0) return 'text-[#c79c4a]';
+  if (rating === 3.5) return 'text-[#a8a5a0]';
+  return 'text-[#8f8578]';
+  };
+
+
   return (
     <aside className="w-[50%] bg-[#faf9f7] border-r border-[#e8e6e3] flex flex-col shrink-0">
       {/* 评分筛选标签 */}
@@ -134,7 +144,7 @@ export default function Sidebar({
           </div>
         ) : (
           filteredRestaurants.map((restaurant) => (
-            <div
+            <motion.div
               key={restaurant.id}
               ref={(el) => {
                 if (el) {
@@ -142,15 +152,18 @@ export default function Sidebar({
                 }
               }}
               onClick={() => onSelect(restaurant.id)}
-              className={`p-4 rounded-2xl border shadow-sm cursor-pointer transition-all ${
+              whileHover={{ y: -1 }}
+              className={`cursor-pointer rounded-2xl border px-3 py-4 transition-all duration-200 ${
                 selectedId === restaurant.id
-                  ? 'bg-[#f5f0e8] border-[#d4cfc7]'
-                  : 'bg-white border-[#e8e6e3] hover:bg-[#faf9f7]'
+                  ? 'bg-[#F7F0E4] border-[rgba(214,177,86,0.20)] shadow-[0_4px_20px_-4px_rgba(120,98,60,0.10)]'
+                  : 'bg-[rgba(255,252,247,0.55)] border-transparent shadow-none hover:bg-[rgba(245,240,232,0.45)] hover:border-[rgba(232,230,227,0.7)] hover:shadow-[0_2px_12px_-2px_rgba(120,98,60,0.08)]'
               }`}
             >
-              <div className="flex items-start justify-between">
-                <div className="min-w-0">
-                  <h3 className="font-medium text-[#4a4744]">{restaurant.name}</h3>
+             <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0 flex-1">
+                <h3 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[#4a4744]">
+                  {restaurant.name}
+                </h3>
                   <div className="mt-1 flex items-center gap-1 min-w-0">
                     <span className="text-xs text-[#a8a5a0] truncate leading-none">
                       {restaurant.cuisine} · {restaurant.address}
@@ -171,7 +184,9 @@ export default function Sidebar({
                     </button>
                   </div>
                 </div>
-                <span className="text-amber-500 text-sm">★ {restaurant.rating}</span>
+                <span className={`shrink-0 text-sm font-medium ${getRatingColor(restaurant.rating)}`}>
+                  ★ {restaurant.rating}
+                </span>
               </div>
 
               {/* 展开备注按钮 */}
@@ -196,12 +211,12 @@ export default function Sidebar({
                     expandedId === restaurant.id ? 'max-h-40 opacity-100 mt-2' : 'max-h-0 opacity-0'
                   }`}
                 >
-                  <div className="bg-[#f5f0e8] rounded-lg p-3 text-xs text-[#6b6864] leading-relaxed overflow-y-auto max-h-32 whitespace-pre-line">
-                    {restaurant.note}
-                  </div>
+                 <div className="max-h-32 overflow-y-auto whitespace-pre-line rounded-xl bg-[#F7F0E4] p-3 text-xs leading-relaxed text-[#6b6864]">
+                  {restaurant.note}
+                </div>
                 </div>
               )}
-            </div>
+            </motion.div>
           ))
         )}
       </div>
