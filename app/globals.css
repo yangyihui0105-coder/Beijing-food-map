@@ -223,3 +223,24 @@ body {
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* ============================================
+   滚动条样式
+   ============================================ */
+
+.dropdown-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.dropdown-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(180, 172, 160, 0.24);
+  border-radius: 9999px;
+}
+
+.dropdown-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(180, 172, 160, 0.32);
+}
+
+.dropdown-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}

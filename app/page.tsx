@@ -63,7 +63,7 @@ export default function Home() {
   }, [pendingSelectedId]);
 
   return (
-    <div className="h-screen w-full flex flex-col bg-[#f5f3f0]">
+    <div className="h-screen w-full flex flex-col overflow-hidden bg-[#f5f3f0]">
       <TopBar
         restaurants={restaurants}
         visitedCount={visitedCount}
