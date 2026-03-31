@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Restaurant } from '@/types/restaurant';
 import { MapPin, Search } from "lucide-react";
+import { motion } from 'framer-motion';
 
 interface TopBarProps {
   restaurants: Restaurant[];
@@ -186,7 +187,13 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
 
           {/* 中间：搜索框 */}
           <div className="flex flex-1 justify-center px-5">
-            <div ref={inputWrapperRef} className="relative w-full max-w-[560px]">
+            <motion.div
+              ref={inputWrapperRef}
+              className="relative w-full max-w-[560px]"
+              whileHover={{ scale: 1.01 }}
+              whileTap={{ scale: 0.995 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
+            >
               <Search className="pointer-events-none absolute left-4 top-[48%] h-[15px] w-[15px] -translate-y-1/2 text-[#958F83]" />
               <input
                 ref={inputRef}
@@ -197,7 +204,7 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
                 onFocus={() => setShowDropdown(true)}
                 className="h-8 w-full rounded-full border border-[rgba(226,221,213,0.62)] bg-[#F4F1ED] pl-10 pr-4 text-[13px] text-[#5a544d] placeholder:text-[#b8b2a8] focus:outline-none focus:border-[rgba(212,184,107,0.38)] focus:ring-2 focus:ring-[rgba(212,184,107,0.14)]"
               />
-            </div>
+            </motion.div>
           </div>
 
           {/* 右侧：统计 */}

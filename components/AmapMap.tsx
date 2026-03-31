@@ -138,7 +138,7 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
             fillOpacity: 1,
             strokeColor: '#ffffff',
           strokeWeight: 1.5,
-          strokeOpacity: 2,
+          strokeOpacity: 1,
           });
         }
       });

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Restaurant } from '@/types/restaurant';
+import { motion } from 'framer-motion';
 
 interface SidebarProps {
   restaurants: Restaurant[];
@@ -13,22 +14,14 @@ interface SidebarProps {
 
 // 评分分级配置
 const RATING_LEVELS = [
-  { label: '全部', value: null },
-  { label: '夯-5', value: 5.0 },
-  { label: '顶级-4.5', value: 4.5 },
-  { label: '人上人-4', value: 4.0 },
-  { label: 'NPC-3.5', value: 3.5 },
-  { label: '拉完了-3', value: 3.0 },
+  { text: '全部', score: null, value: null },
+  { text: '夯', score: '5.0', value: 5.0 },
+  { text: '顶级', score: '4.5', value: 4.5 },
+  { text: '人上人', score: '4.0', value: 4.0 },
+  { text: 'NPC', score: '3.5', value: 3.5 },
+  { text: '拉完了', score: '3.0', value: 3.0 },
 ] as const;
 
-// rating数字转文字标签的映射
-const RATING_LABEL_MAP: Record<number, string> = {
-  5.0: '夯',
-  4.5: '顶级',
-  4.0: '人上人',
-  3.5: 'NPC',
-  3.0: '拉完了',
-};
 
 export default function Sidebar({
   restaurants,
@@ -105,19 +98,30 @@ export default function Sidebar({
     <aside className="w-[50%] bg-[#faf9f7] border-r border-[#e8e6e3] flex flex-col shrink-0">
       {/* 评分筛选标签 */}
       <div className="px-4 py-3 border-b border-[#e8e6e3]">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {RATING_LEVELS.map((level) => (
-            <button
-              key={level.label}
+            <motion.button
+              key={level.text}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
               onClick={() => handleRatingClick(level.value)}
-              className={`px-3 py-1 text-xs rounded-full transition-colors ${
+              className={`h-8 rounded-full px-2.5 text-xs font-medium transition-all duration-200 ${
                 selectedRating === level.value
-                  ? 'bg-[#f5f0e8] text-[#8b8680]'
-                  : 'bg-white border border-[#e8e6e3] text-[#a8a5a0] hover:bg-[#faf9f7]'
+                  ? 'bg-[rgb(214,177,86)] text-[#fffaf1] border border-transparent shadow-[0_1px_6px_rgba(214,177,86,0.10)]'
+                  : 'bg-[rgba(245,240,232,0.88)] text-[#564F43] border border-transparent hover:bg-[rgba(241,235,226,0.96)]'
               }`}
             >
-              {level.label}
-            </button>
+              <span>{level.text}</span>
+              {level.score && (
+                <span
+                  className={`ml-1.5 font-medium ${
+                    selectedRating === level.value ? 'opacity-80' : 'opacity-60'
+                  }`}
+                >
+                  {level.score}
+                </span>
+              )}
+            </motion.button>
           ))}
         </div>
       </div>
