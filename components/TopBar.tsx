@@ -168,7 +168,7 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
 
   return (
     <>
-      <header className="h-15 shrink-0 border-b border-[rgba(226,221,213,0.62)] bg-[rgba(250,249,247,0.88)] backdrop-blur-sm">
+      <header className="h-15 shrink-0 border-b border-[rgba(226,221,213,0.62)] bg-[#FBF9F7] backdrop-blur-sm">
         <div className="flex h-full items-center px-4">
           {/* 左侧：标题 */}
           <div className="flex w-[260px] items-center gap-2.5">

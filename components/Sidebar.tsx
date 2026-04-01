@@ -105,7 +105,7 @@ export default function Sidebar({
 
 
   return (
-    <aside className="w-[50%] bg-[#faf9f7] border-r border-[#e8e6e3] flex flex-col shrink-0">
+    <aside className="w-[50%]  min-h-0 bg-[#FBF9F7] border-r border-[#e8e6e3] flex flex-col shrink-0">
       {/* 评分筛选标签 */}
       <div className="px-4 py-3 border-b border-[#e8e6e3]">
         <div className="flex flex-wrap gap-1.5">
@@ -137,7 +137,10 @@ export default function Sidebar({
       </div>
 
       {/* 餐厅列表（使用筛选后的数据） */}
-      <div ref={listContainerRef} className="flex-1 overflow-y-auto p-4 space-y-3">
+      <div
+        ref={listContainerRef}
+        className="flex-1 min-h-0 overflow-y-auto p-4 space-y-1 custom-scrollbar"
+      >
         {filteredRestaurants.length === 0 ? (
           <div className="text-center text-[#a8a5a0] text-sm py-8">
             暂无符合条件的餐厅
@@ -153,7 +156,7 @@ export default function Sidebar({
               }}
               onClick={() => onSelect(restaurant.id)}
               whileHover={{ y: -1 }}
-              className={`cursor-pointer rounded-2xl border px-3 py-4 transition-all duration-200 ${
+              className={`cursor-pointer rounded-2xl border px-5 py-4 transition-all duration-200 ${
                 selectedId === restaurant.id
                   ? 'bg-[#F7F0E4] border-[rgba(214,177,86,0.20)] shadow-[0_4px_20px_-4px_rgba(120,98,60,0.10)]'
                   : 'bg-[rgba(255,252,247,0.55)] border-transparent shadow-none hover:bg-[rgba(245,240,232,0.45)] hover:border-[rgba(232,230,227,0.7)] hover:shadow-[0_2px_12px_-2px_rgba(120,98,60,0.08)]'
@@ -211,7 +214,7 @@ export default function Sidebar({
                     expandedId === restaurant.id ? 'max-h-40 opacity-100 mt-2' : 'max-h-0 opacity-0'
                   }`}
                 >
-                 <div className="max-h-32 overflow-y-auto whitespace-pre-line rounded-xl bg-[#F7F0E4] p-3 text-xs leading-relaxed text-[#6b6864]">
+                 <div className="max-h-32 overflow-y-auto custom-scrollbar whitespace-pre-line rounded-xl bg-[#F7F0E4] p-3 text-xs leading-relaxed text-[#6b6864]">
                   {restaurant.note}
                 </div>
                 </div>

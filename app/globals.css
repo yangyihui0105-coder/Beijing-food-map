@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: 36 33% 97%;
+  --background: #FBF9F7;
   --foreground: 30 10% 20%;
 
   --card: 36 30% 98%;
@@ -227,6 +227,36 @@ body {
 /* ============================================
    滚动条样式
    ============================================ */
+
+@layer utilities {
+  /* Sidebar custom scrollbar */
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(30 15% 82%) transparent;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: hsl(30 15% 82%);
+    border-radius: 10px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: hsl(30 15% 72%);
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
 
 .dropdown-scrollbar::-webkit-scrollbar {
   width: 4px;
