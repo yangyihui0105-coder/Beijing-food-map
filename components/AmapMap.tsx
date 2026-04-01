@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import AMapLoader from '@amap/amap-jsapi-loader';
 import { Restaurant } from '@/types/restaurant';
-import StarIcon from './icons/StarIcon';
+import { Star } from "lucide-react";
 
 // 北京天安门坐标（GCJ-02）
 const BEIJING_CENTER: [number, number] = [116.4074, 39.9042];
@@ -14,15 +14,39 @@ interface AmapMapProps {
   onSelect?: (id: string) => void;
 }
 
+const getRatingColor = (rating: number) => {
+  if (rating === 5.0) return 'text-[#f7ab2f]';
+  if (rating === 4.5) return 'text-[#c79c4a]';
+  if (rating === 4.0) return 'text-[#e4bb55]';
+  if (rating === 3.5) return 'text-[#a8a5a0]';
+  return 'text-[#a8a5a0]';
+};
+
+const getRatingLabel = (rating: number) => {
+  if (rating === 5.0) return '夯';
+  if (rating === 4.5) return '顶级';
+  if (rating === 4.0) return '人上人';
+  if (rating === 3.5) return 'NPC';
+  return '拉完了';
+};
+
 // 左下角固定信息卡片 - 只显示两行
 function FloatingInfoCard({ restaurant }: { restaurant: Restaurant }) {
   return (
     <div className="amap-floating-card">
       <div className="amap-floating-card__row">
         <h3 className="amap-floating-card__title">{restaurant.name}</h3>
-        <span className="amap-floating-card__rating">
-          <StarIcon className="inline-block h-[1em] w-[1em] -mt-0.5 align-middle" /> {restaurant.rating}
-        </span>
+        <div className={`amap-floating-card__rating inline-flex items-center gap-1 ${getRatingColor(restaurant.rating)}`}>
+          <Star className="w-[13px] h-[13px] fill-current shrink-0 translate-y-[-0.5px]" />
+          <div className="inline-flex items-baseline gap-1">
+            <span className="text-[13px] font-semibold leading-none tracking-[-0.01em]">
+              {restaurant.rating}
+            </span>
+            <span className="text-[12px] font-medium leading-none tracking-[-0.01em]">
+              {getRatingLabel(restaurant.rating)}
+            </span>
+          </div>
+        </div>
       </div>
       <div className="amap-floating-card__meta">
         {restaurant.cuisine} · {restaurant.district}

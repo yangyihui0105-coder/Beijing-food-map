@@ -120,13 +120,7 @@ body {
   gap: 12px;
 }
 
-.floating-info-card__rating {
-  flex-shrink: 0;
-  font-size: 14px;
-  color: #f59e0b;
-  font-weight: 600;
-  white-space: nowrap;
-}
+
 
 .floating-info-card__note {
   margin-top: 12px;
@@ -218,9 +212,6 @@ body {
 
 .amap-floating-card__rating {
   flex-shrink: 0;
-  font-size: 14px;
-  color: #f59e0b;
-  font-weight: 600;
   white-space: nowrap;
 }
 
