@@ -3,8 +3,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Restaurant } from '@/types/restaurant';
-import { MapPin, Search, Utensils } from "lucide-react";
-import StarIcon from './icons/StarIcon';
+import { MapPin, Search, Utensils, Star } from "lucide-react";
 import { motion } from 'framer-motion';
 
 interface TopBarProps {
@@ -19,6 +18,14 @@ const RATING_LABEL_MAP: Record<number, string> = {
   4.0: '人上人',
   3.5: 'NPC',
   3.0: '拉完了',
+};
+
+const getRatingColor = (rating: number) => {
+  if (rating === 5.0) return 'text-[#f7ab2f]';
+  if (rating === 4.5) return 'text-[#c79c4a]';
+  if (rating === 4.0) return 'text-[#e4bb55]';
+  if (rating === 3.5) return 'text-[#a8a5a0]';
+  return 'text-[#a8a5a0]';
 };
 
 export default function TopBar({ restaurants, visitedCount, onSearchSelect }: TopBarProps) {
@@ -157,8 +164,16 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
                   <div className="flex-1 truncate text-[13px] font-semibold tracking-[-0.01em] text-[#4a4744]">
                     {restaurant.name}
                   </div>
-                  <div className="shrink-0 pt-0.7 text-[10px] font-medium tracking-[-0.01em] text-[#d4ab63]">
-                    <StarIcon className="inline-block h-[1em] w-[1em] -mt-0.5 align-middle" /> {RATING_LABEL_MAP[restaurant.rating] || restaurant.rating}
+                 <div className={`shrink-0 inline-flex items-center translate-y-[3.8px]  gap-1 ${getRatingColor(restaurant.rating)}`}>
+                    <Star className="w-[11px] h-[11px] fill-current shrink-0 -translate-y-[0.5px]" />
+                    <div className="inline-flex items-baseline gap-1">
+                      <span className="text-[11px] font-semibold leading-none tracking-[-0.01em]">
+                        {restaurant.rating}
+                      </span>
+                      <span className="text-[11px] font-medium leading-none tracking-[-0.01em]">
+                        {RATING_LABEL_MAP[restaurant.rating] || restaurant.rating}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
