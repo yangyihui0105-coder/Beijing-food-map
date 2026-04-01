@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import 'material-symbols';
 
 export const metadata: Metadata = {
   title: "北京餐厅地图",

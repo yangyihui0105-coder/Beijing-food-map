@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Restaurant } from '@/types/restaurant';
 import { motion } from 'framer-motion';
+import StarIcon from './icons/StarIcon';
 
 interface SidebarProps {
   restaurants: Restaurant[];
@@ -139,7 +140,7 @@ export default function Sidebar({
       {/* 餐厅列表（使用筛选后的数据） */}
       <div
         ref={listContainerRef}
-        className="flex-1 min-h-0 overflow-y-auto p-4 space-y-1 custom-scrollbar"
+        className="flex-1 min-h-0 overflow-y-auto p-3 space-y-1 custom-scrollbar"
       >
         {filteredRestaurants.length === 0 ? (
           <div className="text-center text-[#a8a5a0] text-sm py-8">
@@ -156,7 +157,7 @@ export default function Sidebar({
               }}
               onClick={() => onSelect(restaurant.id)}
               whileHover={{ y: -1 }}
-              className={`cursor-pointer rounded-2xl border px-5 py-4 transition-all duration-200 ${
+              className={`group cursor-pointer rounded-2xl border px-5 py-4 transition-all duration-200 ${
                 selectedId === restaurant.id
                   ? 'bg-[#F7F0E4] border-[rgba(214,177,86,0.20)] shadow-[0_4px_20px_-4px_rgba(120,98,60,0.10)]'
                   : 'bg-[rgba(255,252,247,0.55)] border-transparent shadow-none hover:bg-[rgba(245,240,232,0.45)] hover:border-[rgba(232,230,227,0.7)] hover:shadow-[0_2px_12px_-2px_rgba(120,98,60,0.08)]'
@@ -164,7 +165,7 @@ export default function Sidebar({
             >
              <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[#4a4744]">
+                <h3 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[#4a4744] transition-colors duration-200 group-hover:text-[#c29b4e]">
                   {restaurant.name}
                 </h3>
                   <div className="mt-1 flex items-center gap-1 min-w-0">
@@ -188,13 +189,13 @@ export default function Sidebar({
                   </div>
                 </div>
                 <span className={`shrink-0 text-sm font-medium ${getRatingColor(restaurant.rating)}`}>
-                  ★ {restaurant.rating}
+                  <StarIcon className="inline-block h-[1em] w-[1em] -mt-0.5 align-middle" /> {restaurant.rating}
                 </span>
               </div>
 
               {/* 展开备注按钮 */}
               {restaurant.note && (
-                <div className="mt-3">
+                <div className="mt-2.5">
                   <button
                     onClick={(e) => toggleNote(e, restaurant.id)}
                     className="text-[10px] text-[#a8a5a0] hover:text-[#8b8680] flex items-center gap-1 transition-colors"
@@ -214,7 +215,7 @@ export default function Sidebar({
                     expandedId === restaurant.id ? 'max-h-40 opacity-100 mt-2' : 'max-h-0 opacity-0'
                   }`}
                 >
-                 <div className="max-h-32 overflow-y-auto custom-scrollbar whitespace-pre-line rounded-xl bg-[#F7F0E4] p-3 text-xs leading-relaxed text-[#6b6864]">
+                 <div className="max-h-32 overflow-y-auto custom-scrollbar whitespace-pre-line rounded-xl bg-[#F7F0E4] p-2 text-xs leading-relaxed text-[#6b6864]">
                   {restaurant.note}
                 </div>
                 </div>

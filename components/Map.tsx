@@ -5,6 +5,7 @@ import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-lea
 import 'leaflet/dist/leaflet.css';
 import { Restaurant } from '@/types/restaurant';
 import L from 'leaflet';
+import StarIcon from './icons/StarIcon';
 
 // 北京天安门坐标
 const BEIJING_CENTER: [number, number] = [39.9042, 116.4074];
@@ -79,7 +80,7 @@ function FloatingInfoCard({
         </h3>
 
         <span className="floating-info-card__rating">
-          ★ {restaurant.rating}
+          <StarIcon className="inline-block h-[1em] w-[1em] -mt-0.5 align-middle" /> {restaurant.rating}
         </span>
       </div>
 

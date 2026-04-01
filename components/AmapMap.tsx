@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import AMapLoader from '@amap/amap-jsapi-loader';
 import { Restaurant } from '@/types/restaurant';
+import StarIcon from './icons/StarIcon';
 
 // 北京天安门坐标（GCJ-02）
 const BEIJING_CENTER: [number, number] = [116.4074, 39.9042];
@@ -19,7 +20,9 @@ function FloatingInfoCard({ restaurant }: { restaurant: Restaurant }) {
     <div className="amap-floating-card">
       <div className="amap-floating-card__row">
         <h3 className="amap-floating-card__title">{restaurant.name}</h3>
-        <span className="amap-floating-card__rating">★ {restaurant.rating}</span>
+        <span className="amap-floating-card__rating">
+          <StarIcon className="inline-block h-[1em] w-[1em] -mt-0.5 align-middle" /> {restaurant.rating}
+        </span>
       </div>
       <div className="amap-floating-card__meta">
         {restaurant.cuisine} · {restaurant.district}

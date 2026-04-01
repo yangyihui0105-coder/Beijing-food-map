@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Restaurant } from '@/types/restaurant';
 import { MapPin, Search, Utensils } from "lucide-react";
+import StarIcon from './icons/StarIcon';
 import { motion } from 'framer-motion';
 
 interface TopBarProps {
@@ -157,7 +158,7 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
                     {restaurant.name}
                   </div>
                   <div className="shrink-0 pt-0.7 text-[10px] font-medium tracking-[-0.01em] text-[#d4ab63]">
-                    ★ {RATING_LABEL_MAP[restaurant.rating] || restaurant.rating}
+                    <StarIcon className="inline-block h-[1em] w-[1em] -mt-0.5 align-middle" /> {RATING_LABEL_MAP[restaurant.rating] || restaurant.rating}
                   </div>
                 </div>
 
