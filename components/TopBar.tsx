@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Restaurant } from '@/types/restaurant';
-import { MapPin, Search } from "lucide-react";
+import { MapPin, Search, Utensils } from "lucide-react";
 import { motion } from 'framer-motion';
 
 interface TopBarProps {
@@ -48,7 +48,7 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
     if (showDropdown && inputWrapperRef.current) {
       const rect = inputWrapperRef.current.getBoundingClientRect();
       setDropdownPos({
-        top: rect.bottom + 8,
+        top: rect.bottom + 12,
         left: rect.left,
         width: rect.width,
       });
@@ -63,7 +63,7 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
       if (inputWrapperRef.current) {
         const rect = inputWrapperRef.current.getBoundingClientRect();
         setDropdownPos({
-          top: rect.bottom + 8,
+          top: rect.bottom + 12,
           left: rect.left,
           width: rect.width,
         });
@@ -121,9 +121,9 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
       width: dropdownPos.width,
       zIndex: 99999,
     }}
-    className="overflow-hidden rounded-2xl border border-[rgba(232,230,227,0.95)] bg-[rgba(250,249,247,0.98)] shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+    className="overflow-hidden rounded-[28px] border border-[rgba(232,230,227,0.68)] bg-[rgba(255,255,253,0.97)] shadow-[0_10px_28px_-8px_rgba(120,98,60,0.10)] backdrop-blur-sm"
   >
-    <div className="dropdown-scrollbar max-h-72 overflow-y-auto">
+    <div className="dropdown-scrollbar max-h-72  overflow-y-auto">
       {!hasInput ? (
         <div className="p-3">
           <div className="mb-2 px-1.5 text-xs text-[#8b8680]">菜系</div>
@@ -144,18 +144,27 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
           <button
             key={restaurant.id}
             onClick={() => handleResultClick(restaurant.id)}
-            className="w-full border-b border-[rgba(240,238,235,0.9)] px-4 py-3 text-left transition-colors last:border-b-0 hover:bg-[#f8f4ee]"
+            className="w-full px-5 py-3 text-left transition-colors hover:bg-[rgba(247,243,236,0.72)]"
           >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex-1 truncate text-sm font-medium text-[#4a4744]">
-                {restaurant.name}
+            <div className="flex items-center gap-5">
+              <div className="flex h-6 w-6 shrink-0 items-center justify-center">
+                <Utensils className="h-4.5 w-4.5 text-[#d3ab5f]" />
               </div>
-              <div className="shrink-0 text-xs text-amber-500">
-                ★ {RATING_LABEL_MAP[restaurant.rating] || restaurant.rating}
+
+              <div className="min-w-0 flex-1 pt-0.3">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1 truncate text-[13px] font-semibold tracking-[-0.01em] text-[#4a4744]">
+                    {restaurant.name}
+                  </div>
+                  <div className="shrink-0 pt-0.7 text-[10px] font-medium tracking-[-0.01em] text-[#d4ab63]">
+                    ★ {RATING_LABEL_MAP[restaurant.rating] || restaurant.rating}
+                  </div>
+                </div>
+
+                <div className="mt-0.9 text-[11px] text-[#9a948b]">
+                  {restaurant.cuisine} · {restaurant.district}
+                </div>
               </div>
-            </div>
-            <div className="mt-0.5 text-xs text-[#8b8680]">
-              {restaurant.cuisine} · {restaurant.district}
             </div>
           </button>
         ))
@@ -202,7 +211,7 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
                 value={searchQuery}
                 onChange={handleInputChange}
                 onFocus={() => setShowDropdown(true)}
-                className="h-8 w-full rounded-full border border-[rgba(226,221,213,0.62)] bg-[#F4F1ED] pl-10 pr-4 text-[13px] text-[#5a544d] placeholder:text-[#b8b2a8] focus:outline-none focus:border-[rgba(212,184,107,0.38)] focus:ring-2 focus:ring-[rgba(212,184,107,0.14)]"
+                className="h-8 w-full rounded-full bg-[#F4F1ED] pl-10 pr-4 text-[13px] text-[#5a544d] placeholder:text-[#b8b2a8] focus:outline-none focus:ring-2 focus:ring-[rgba(212,184,107,0.14)]"
               />
             </motion.div>
           </div>
