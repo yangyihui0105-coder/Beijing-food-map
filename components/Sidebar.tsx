@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Restaurant } from '@/types/restaurant';
 import { motion } from 'framer-motion';
-import StarIcon from './icons/StarIcon';
+import { Star } from "lucide-react";
 
 interface SidebarProps {
   restaurants: Restaurant[];
@@ -97,13 +97,20 @@ export default function Sidebar({
 
 
   const getRatingColor = (rating: number) => {
-  if (rating === 5.0) return 'text-[#d59a3a]';
-  if (rating === 4.5) return 'text-[#d6b156]';
-  if (rating === 4.0) return 'text-[#c79c4a]';
+  if (rating === 5.0) return 'text-[#f7ab2f]';
+  if (rating === 4.5) return 'text-[#c79c4a]';
+  if (rating === 4.0) return 'text-[#e4bb55]';
   if (rating === 3.5) return 'text-[#a8a5a0]';
-  return 'text-[#8f8578]';
+  return 'text-[#a8a5a0]';
   };
 
+  const getRatingLabel = (rating: number) => {
+  if (rating === 5.0) return '夯';
+  if (rating === 4.5) return '顶级';
+  if (rating === 4.0) return '人上人';
+  if (rating === 3.5) return 'NPC';
+  return '拉完了';
+  };
 
   return (
     <aside className="w-[50%]  min-h-0 bg-[#FBF9F7] border-r border-[#e8e6e3] flex flex-col shrink-0">
@@ -188,9 +195,17 @@ export default function Sidebar({
                     </button>
                   </div>
                 </div>
-                <span className={`shrink-0 text-sm font-medium ${getRatingColor(restaurant.rating)}`}>
-                  <StarIcon className="inline-block h-[1em] w-[1em] -mt-0.5 align-middle" /> {restaurant.rating}
-                </span>
+                  <div className={`shrink-0 inline-flex items-center gap-1 pt-[1px] ${getRatingColor(restaurant.rating)}`}>
+                    <Star className={`w-[13px] h-[13px] fill-current shrink-0 translate-y-[1px] ${getRatingColor(restaurant.rating)}`} />
+                    <div className="inline-flex items-baseline gap-1">
+                      <span className="text-[13px] font-semibold leading-none tracking-[-0.01em] pt-[2.5px]">
+                        {restaurant.rating}
+                      </span>
+                      <span className="text-[12px] font-medium leading-none tracking-[-0.01em] opacity-80">
+                        {getRatingLabel(restaurant.rating)}
+                      </span>
+                    </div>
+                  </div>
               </div>
 
               {/* 展开备注按钮 */}
