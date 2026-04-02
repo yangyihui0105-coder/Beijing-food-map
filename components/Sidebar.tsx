@@ -116,14 +116,14 @@ export default function Sidebar({
     <aside className="w-[50%]  min-h-0 bg-[#FBF9F7] border-r border-[#e8e6e3] flex flex-col shrink-0">
       {/* 评分筛选标签 */}
       <div className="px-4.5 py-3 border-b border-[#e8e6e3]">
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2.5">
           {RATING_LEVELS.map((level) => (
             <motion.button
               key={level.text}
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => handleRatingClick(level.value)}
-              className={`h-8 rounded-full px-2.5 text-[13px] font-medium transition-all duration-200 ${
+              className={`h-8 rounded-full px-2.5 text-[11px] font-medium transition-all duration-200 ${
                 selectedRating === level.value
                   ? 'bg-[rgb(214,177,86)] text-[#fffaf1] border border-transparent shadow-[0_1px_6px_rgba(214,177,86,0.10)]'
                   : 'bg-[rgba(245,240,232,0.88)] text-[#564F43] border border-transparent hover:bg-[rgba(241,235,226,0.96)]'
@@ -172,11 +172,11 @@ export default function Sidebar({
             >
              <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
-                <h3 className="truncate text-[16px] font-semibold tracking-[-0.01em] text-[#4a4744] transition-colors duration-200 group-hover:text-[#c29b4e]">
+                <h3 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[#4a4744] transition-colors duration-200 group-hover:text-[#c29b4e]">
                   {restaurant.name}
                 </h3>
                   <div className="mt-1.25 flex items-center gap-1 min-w-0">
-                    <span className="text-[13px] text-[#a8a5a0] truncate leading-none">
+                    <span className="text-[12px] text-[#a8a5a0] truncate leading-none">
                       {restaurant.cuisine} · {restaurant.address}
                     </span>
                     <button
@@ -196,12 +196,12 @@ export default function Sidebar({
                   </div>
                 </div>
                   <div className={`shrink-0 inline-flex items-center gap-1 pt-[2.5px] ${getRatingColor(restaurant.rating)}`}>
-                    <Star className={`w-[13.5px] h-[13.5px] fill-current shrink-0 translate-y-[1px] ${getRatingColor(restaurant.rating)}`} />
+                    <Star className={`w-[12px] h-[12px] fill-current shrink-0 translate-y-[1px] ${getRatingColor(restaurant.rating)}`} />
                     <div className="inline-flex items-baseline gap-1">
-                      <span className="text-[14px] font-semibold leading-none tracking-[-0.01em] pt-[2.5px]">
+                      <span className="text-[13px] font-semibold leading-none tracking-[-0.01em] pt-[2.5px]">
                         {restaurant.rating}
                       </span>
-                      <span className="text-[13px] font-medium leading-none tracking-[-0.01em] opacity-80">
+                      <span className="text-[12px] font-medium leading-none tracking-[-0.01em] opacity-80">
                         {getRatingLabel(restaurant.rating)}
                       </span>
                     </div>
@@ -227,19 +227,19 @@ export default function Sidebar({
               {(restaurant.note || restaurant.photos?.length) && (
                 <div
                   className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                    expandedId === restaurant.id ? 'max-h-80 opacity-100 mt-2' : 'max-h-0 opacity-0'
+                    expandedId === restaurant.id ? 'max-h-[620px] opacity-100 mt-2' : 'max-h-0 opacity-0'
                   }`}
                 >
-                  <div className="rounded-xl bg-[#F7F0E4] p-2">
+                  <div className="rounded-xl bg-[#F7F0E4] p-2 max-h-50 overflow-y-auto custom-scrollbar">
                     {/* 备注文字 */}
                     {restaurant.note && (
-                      <div className="max-h-32 overflow-y-auto custom-scrollbar whitespace-pre-line text-[13px] leading-relaxed text-[#6b6864]">
+                      <div className="whitespace-pre-line text-[12px] leading-relaxed text-[#6b6864]">
                         {restaurant.note}
                       </div>
                     )}
                     {/* 照片条 */}
                     {restaurant.photos && restaurant.photos.length > 0 && (
-                      <div className={`flex gap-2 ${restaurant.note ? 'mt-3' : ''}`}>
+                      <div className={`flex gap-2 overflow-x-auto ${restaurant.note ? 'mt-3' : ''}`}>
                         {restaurant.photos.map((photo, index) => (
                           <div
                             key={index}
