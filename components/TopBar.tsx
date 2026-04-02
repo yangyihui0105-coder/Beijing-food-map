@@ -163,13 +163,13 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
 
               <div className="min-w-0 flex-1 pt-0.3">
                 <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1 truncate text-[14.5px] font-semibold tracking-[-0.01em] text-[#4a4744]">
+                  <div className="flex-1 truncate text-[14px] font-semibold tracking-[-0.01em] text-[#4a4744]">
                     {restaurant.name}
                   </div>
                   <div className={`shrink-0 inline-flex items-center translate-y-[3.8px] gap-1 ${getRatingColor(restaurant.rating)}`}>
-                    <Star className="w-[11px] h-[11px] fill-current shrink-0 -translate-y-[0.5px]" />
+                    <Star className="w-[10px] h-[10px] fill-current shrink-0 -translate-y-[0.5px]" />
                     <div className="inline-flex items-baseline gap-1">
-                      <span className="text-[13px] font-semibold leading-none tracking-[-0.01em]">
+                      <span className="text-[12px] font-semibold leading-none tracking-[-0.01em]">
                         {restaurant.rating}
                       </span>
                       <span className="text-[12px] font-medium leading-none tracking-[-0.01em]">
@@ -232,10 +232,10 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
         </div>
 
           {/* 中间：搜索框 */}
-          <div className="flex flex-1 justify-center px-5 pl-22">
+          <div className="flex flex-1 justify-center px-5 pl-17">
             <motion.div
               ref={inputWrapperRef}
-              className="relative w-full max-w-[680px]"
+              className="relative w-full max-w-[1000px]"
               whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.995 }}
               transition={{ duration: 0.18, ease: 'easeOut' }}
@@ -248,13 +248,13 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
                 value={searchQuery}
                 onChange={handleInputChange}
                 onFocus={() => setShowDropdown(true)}
-                className="h-9 w-full rounded-full bg-[#F4F1ED] pl-10 pr-4 text-[14px] text-[#5a544d] placeholder:text-[#b8b2a8] focus:outline-none focus:ring-2 focus:ring-[rgba(212,184,107,0.14)]"
+                className="h-9 w-full rounded-full bg-[#F4F1ED] pl-10 pr-4 text-[13px] text-[#5a544d] placeholder:text-[#b8b2a8] focus:outline-none focus:ring-2 focus:ring-[rgba(212,184,107,0.14)]"
               />
             </motion.div>
           </div>
 
           {/* 右侧：已收录统计 */}
-          <div className="flex items-center gap-2 min-w-[190px] justify-end">
+          <div className="flex items-center gap-2 min-w-[160px] justify-end">
             <div className="w-1.5 h-1.5 rounded-full bg-[#D6B156]" />
             <span className="text-[12px] text-[#8b8680] tracking-wide">
               已收录
