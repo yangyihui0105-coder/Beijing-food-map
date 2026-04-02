@@ -12,7 +12,8 @@ export const restaurants: Restaurant[] = [
     rating: 5.0,
     visited: true,
     note: "去了少说十几次，我的comfort food第一名，我一emo就吃。\n 不管是甜品还是刺身还是寿司还是烧鸟都非常美味，服务也很贴心，还开到半夜2点，外卖也是神中神，每次看到外卖送来的被一串一串用锡纸包好的烧鸟，我都会想怎么会有这么六边形的店？？？对于鸡来说，最好的宿命之一就是被做成淋着浓稠酱汁的鸡白肝串！",
-    dianpingUrl: "https://www.dianping.com/search/keyword/2/0_鸟鹏烧鸟居酒屋(中关村店)"
+    dianpingUrl: "https://www.dianping.com/search/keyword/2/0_鸟鹏烧鸟居酒屋(中关村店)",
+    photos: ["/photos/1-1.jpg"]
   },
   {
     id: "2",
@@ -24,8 +25,9 @@ export const restaurants: Restaurant[] = [
     cuisine: "咖啡",
     rating: 5.0,
     visited: true,
-    note: "以咸摩卡名震京城，的确很好喝，一点点咸味使摩卡的甜更有滋味也更不容易腻了。\n值得一提的是它们的简餐也很好吃，我很喜欢它们的“招牌早午餐全餐”，里面的培根、香肠、滑蛋都很好吃，像在高档酒店里吃自助早饭一样，在一众售卖预制蛋糕的咖啡馆中当属一流！\n很多个活干不下去的午后坐在Cenchi的大大落地窗前晒太阳，看天色一点一点暗下来。它真的是全北京最好的Cafe吗？或许客观上未必见得，但在我心里就是接纳了我最多焦虑的Number One了。",
-    dianpingUrl: "https://www.dianping.com/shop/G52C595UYv5KWP17"
+    note: "以咸摩卡名震京城，的确很好喝，一点点咸味使摩卡的甜更有滋味也更不容易腻了。\n值得一提的是它们的简餐也很好吃，我很喜欢它们的”招牌早午餐全餐”，里面的培根、香肠、滑蛋都很好吃，像在高档酒店里吃自助早饭一样，在一众售卖预制蛋糕的咖啡馆中当属一流！\n很多个活干不下去的午后坐在Cenchi的大大落地窗前晒太阳，看天色一点一点暗下来。它真的是全北京最好的Cafe吗？或许客观上未必见得，但在我心里就是接纳了我最多焦虑的Number One了。",
+    dianpingUrl: "https://www.dianping.com/shop/G52C595UYv5KWP17",
+    photos: ["/photos/2-1.jpg"]
   },
   {
     id: "3",

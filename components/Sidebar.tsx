@@ -208,14 +208,14 @@ export default function Sidebar({
                   </div>
               </div>
 
-              {/* 展开备注按钮 */}
-              {restaurant.note && (
+              {/* 展开备注/照片按钮 */}
+              {(restaurant.note || restaurant.photos?.length) && (
                 <div className="mt-2.5">
                   <button
                     onClick={(e) => toggleNote(e, restaurant.id)}
                     className="text-[10px] text-[#a8a5a0] hover:text-[#8b8680] flex items-center gap-1 transition-colors"
                   >
-                    {expandedId === restaurant.id ? '收起备注' : '展开备注'}
+                    {expandedId === restaurant.id ? '收起' : '展开'}
                     <span className={`transition-transform duration-200 ${expandedId === restaurant.id ? 'rotate-180' : ''}`}>
                       ▼
                     </span>
@@ -223,16 +223,39 @@ export default function Sidebar({
                 </div>
               )}
 
-              {/* 备注内容 */}
-              {restaurant.note && (
+              {/* 备注和照片内容 */}
+              {(restaurant.note || restaurant.photos?.length) && (
                 <div
                   className={`overflow-hidden transition-all duration-300 ease-in-out ${
-                    expandedId === restaurant.id ? 'max-h-40 opacity-100 mt-2' : 'max-h-0 opacity-0'
+                    expandedId === restaurant.id ? 'max-h-80 opacity-100 mt-2' : 'max-h-0 opacity-0'
                   }`}
                 >
-                 <div className="max-h-32 overflow-y-auto custom-scrollbar whitespace-pre-line rounded-xl bg-[#F7F0E4] p-2 text-[13px] leading-relaxed text-[#6b6864]">
-                  {restaurant.note}
-                </div>
+                  <div className="rounded-xl bg-[#F7F0E4] p-2">
+                    {/* 备注文字 */}
+                    {restaurant.note && (
+                      <div className="max-h-32 overflow-y-auto custom-scrollbar whitespace-pre-line text-[13px] leading-relaxed text-[#6b6864]">
+                        {restaurant.note}
+                      </div>
+                    )}
+                    {/* 照片条 */}
+                    {restaurant.photos && restaurant.photos.length > 0 && (
+                      <div className={`flex gap-2 ${restaurant.note ? 'mt-3' : ''}`}>
+                        {restaurant.photos.map((photo, index) => (
+                          <div
+                            key={index}
+                            className="relative w-[100px] h-[75px] rounded-md overflow-hidden flex-shrink-0"
+                          >
+                            <img
+                              src={photo}
+                              alt={`${restaurant.name} ${index + 1}`}
+                              className="w-full h-full object-cover"
+                              loading="lazy"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
             </motion.div>
