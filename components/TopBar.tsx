@@ -163,23 +163,23 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
 
               <div className="min-w-0 flex-1 pt-0.3">
                 <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1 truncate text-[13px] font-semibold tracking-[-0.01em] text-[#4a4744]">
+                  <div className="flex-1 truncate text-[14.5px] font-semibold tracking-[-0.01em] text-[#4a4744]">
                     {restaurant.name}
                   </div>
                  <div className={`shrink-0 inline-flex items-center translate-y-[3.8px]  gap-1 ${getRatingColor(restaurant.rating)}`}>
                     <Star className="w-[11px] h-[11px] fill-current shrink-0 -translate-y-[0.5px]" />
                     <div className="inline-flex items-baseline gap-1">
-                      <span className="text-[11px] font-semibold leading-none tracking-[-0.01em]">
+                      <span className="text-[13px] font-semibold leading-none tracking-[-0.01em]">
                         {restaurant.rating}
                       </span>
-                      <span className="text-[11px] font-medium leading-none tracking-[-0.01em]">
+                      <span className="text-[12px] font-medium leading-none tracking-[-0.01em]">
                         {RATING_LABEL_MAP[restaurant.rating] || restaurant.rating}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-0.9 text-[11px] text-[#9a948b]">
+                <div className="mt-0.5 text-[12px] text-[#9a948b]">
                   {restaurant.cuisine} · {restaurant.district}
                 </div>
               </div>
@@ -198,7 +198,7 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
       <header className="h-15 shrink-0 border-b border-[rgba(226,221,213,0.62)] bg-[#FBF9F7] backdrop-blur-sm">
         <div className="flex h-full items-center px-4">
           {/* 左侧：标题 */}
-         <div className="flex w-[260px] items-center gap-2">
+         <div className="flex w-[260px] items-center gap-2.5">
           {USE_SHEEP_AS_LOGO ? (
             <div className="flex  items-center justify-center">
               <img
@@ -214,20 +214,20 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
           )}
 
           <div className="leading-[1.15]">
-            <h1 className="font-serif text-[16px] font-medium text-[#2f2c28]">
+            <h1 className="font-serif text-[17px] font-medium text-[#2f2c28]">
               Eva&apos;s Beijing Food Map
             </h1>
-            <p className="mt-0.5 text-[11px] text-[#8b8680]">
+            <p className="mt-0.75 text-[11px] text-[#8b8680]">
               北京餐厅打卡地图
             </p>
           </div>
         </div>
 
           {/* 中间：搜索框 */}
-          <div className="flex flex-1 justify-center px-5">
+          <div className="flex flex-1 justify-center px-5 pl-22">
             <motion.div
               ref={inputWrapperRef}
-              className="relative w-full max-w-[560px]"
+              className="relative w-full max-w-[680px]"
               whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.995 }}
               transition={{ duration: 0.18, ease: 'easeOut' }}
@@ -240,20 +240,22 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
                 value={searchQuery}
                 onChange={handleInputChange}
                 onFocus={() => setShowDropdown(true)}
-                className="h-8 w-full rounded-full bg-[#F4F1ED] pl-10 pr-4 text-[13px] text-[#5a544d] placeholder:text-[#b8b2a8] focus:outline-none focus:ring-2 focus:ring-[rgba(212,184,107,0.14)]"
+                className="h-9 w-full rounded-full bg-[#F4F1ED] pl-10 pr-4 text-[14px] text-[#5a544d] placeholder:text-[#b8b2a8] focus:outline-none focus:ring-2 focus:ring-[rgba(212,184,107,0.14)]"
               />
             </motion.div>
           </div>
 
-          {/* 右侧：已打卡餐厅数 */}
-         <div className="flex items-center gap-4 min-w-[220px] justify-end">
-          <div className="flex items-center gap-1.5 text-xs text-[#8b8680]">
-            <div className="w-1.5 h-1.5 rounded-full bg-[#b8c7a3]" />
-            <span>
-              已收录<span className="font-semibold text-[#2f2c28]">{restaurants.length}</span>家餐厅
+          {/* 右侧：已收录统计 */}
+          <div className="flex items-center gap-2 min-w-[190px] justify-end">
+            <div className="w-1.5 h-1.5 rounded-full bg-[#D6B156]" />
+            <span className="text-[12px] text-[#8b8680] tracking-wide">
+              已收录
+              <span className="mx-1 text-[15px] font-medium text-[#c7724f] font-fredoka">
+                {restaurants.length}
+              </span>
+              家餐厅
             </span>
           </div>
-        </div>
         </div>
       </header>
       {typeof document !== 'undefined' && dropdownContent && createPortal(dropdownContent, document.body)}
