@@ -56,7 +56,7 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
     if (showDropdown && inputWrapperRef.current) {
       const rect = inputWrapperRef.current.getBoundingClientRect();
       setDropdownPos({
-        top: rect.bottom + 12,
+        top: rect.bottom + 5,
         left: rect.left,
         width: rect.width,
       });
@@ -71,7 +71,7 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
       if (inputWrapperRef.current) {
         const rect = inputWrapperRef.current.getBoundingClientRect();
         setDropdownPos({
-          top: rect.bottom + 12,
+          top: rect.bottom + 5,
           left: rect.left,
           width: rect.width,
         });
@@ -131,9 +131,9 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
       width: dropdownPos.width,
       zIndex: 99999,
     }}
-    className="overflow-hidden rounded-[28px] border border-[rgba(232,230,227,0.68)] bg-[rgba(255,255,253,0.97)] shadow-[0_10px_28px_-8px_rgba(120,98,60,0.10)] backdrop-blur-sm"
+    className="overflow-hidden rounded-[20px] border border-[rgba(232,230,227,0.68)] bg-[rgba(255,255,253,0.97)] shadow-[0_10px_28px_-8px_rgba(120,98,60,0.10)] backdrop-blur-sm"
   >
-    <div className="dropdown-scrollbar max-h-72  overflow-y-auto">
+    <div className="dropdown-scrollbar max-h-80 overflow-y-auto">
       {!hasInput ? (
         <div className="p-3">
           <div className="mb-2 px-1.5 text-xs text-[#8b8680]">菜系</div>
@@ -166,7 +166,7 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
                   <div className="flex-1 truncate text-[14.5px] font-semibold tracking-[-0.01em] text-[#4a4744]">
                     {restaurant.name}
                   </div>
-                 <div className={`shrink-0 inline-flex items-center translate-y-[3.8px]  gap-1 ${getRatingColor(restaurant.rating)}`}>
+                  <div className={`shrink-0 inline-flex items-center translate-y-[3.8px] gap-1 ${getRatingColor(restaurant.rating)}`}>
                     <Star className="w-[11px] h-[11px] fill-current shrink-0 -translate-y-[0.5px]" />
                     <div className="inline-flex items-baseline gap-1">
                       <span className="text-[13px] font-semibold leading-none tracking-[-0.01em]">
@@ -190,6 +190,14 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
         <div className="px-4 py-3 text-sm text-[#8b8680]">未找到结果</div>
       )}
     </div>
+
+    {hasInput && (
+      <div className="border-t border-[rgba(232,230,227,0.72)] bg-[rgba(247,243,236,0.65)] px-6 py-2">
+        <p className="text-[13px] text-[#8b8680]">
+          找到 <span className="font-semibold text-[#4a4744]">{searchResults.length}</span> 家餐厅
+        </p>
+      </div>
+    )}
   </div>
 );
 
