@@ -86,6 +86,8 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
     };
   }, [showDropdown]);
 
+  const USE_SHEEP_AS_LOGO = true;
+
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -196,19 +198,30 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
       <header className="h-15 shrink-0 border-b border-[rgba(226,221,213,0.62)] bg-[#FBF9F7] backdrop-blur-sm">
         <div className="flex h-full items-center px-4">
           {/* 左侧：标题 */}
-          <div className="flex w-[260px] items-center gap-2.5">
+         <div className="flex w-[260px] items-center gap-2">
+          {USE_SHEEP_AS_LOGO ? (
+            <div className="flex  items-center justify-center">
+              <img
+                src="/icon4.png"
+                alt="小羊logo"
+                className="h-12 w-auto object-contain"
+              />
+            </div>
+          ) : (
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[rgba(212,184,107,0.12)]">
               <MapPin className="h-4 w-4 text-[rgb(201,166,86)] stroke-[2]" />
             </div>
-            <div className="leading-[1.15]">
-              <h1 className="font-serif text-[16px] font-medium text-[#2f2c28]">
-                Eva&apos;s Beijing Food Map
-              </h1>
-              <p className="mt-0.5 text-[11px] text-[#8b8680]">
-                北京餐厅打卡地图
-              </p>
-            </div>
+          )}
+
+          <div className="leading-[1.15]">
+            <h1 className="font-serif text-[16px] font-medium text-[#2f2c28]">
+              Eva&apos;s Beijing Food Map
+            </h1>
+            <p className="mt-0.5 text-[11px] text-[#8b8680]">
+              北京餐厅打卡地图
+            </p>
           </div>
+        </div>
 
           {/* 中间：搜索框 */}
           <div className="flex flex-1 justify-center px-5">
@@ -232,14 +245,15 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
             </motion.div>
           </div>
 
-          {/* 右侧：小羊插画 */}
-          <div className="flex w-[180px] items-center justify-end pr-2">
-            <img
-              src="/icon-new.png"
-              alt="小羊"
-              className="h-12 w-auto object-contain"
-            />
+          {/* 右侧：已打卡餐厅数 */}
+         <div className="flex items-center gap-4 min-w-[220px] justify-end">
+          <div className="flex items-center gap-1.5 text-xs text-[#8b8680]">
+            <div className="w-1.5 h-1.5 rounded-full bg-[#b8c7a3]" />
+            <span>
+              已收录<span className="font-semibold text-[#2f2c28]">{restaurants.length}</span>家餐厅
+            </span>
           </div>
+        </div>
         </div>
       </header>
       {typeof document !== 'undefined' && dropdownContent && createPortal(dropdownContent, document.body)}
