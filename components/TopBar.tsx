@@ -232,13 +232,13 @@ export default function TopBar({ restaurants, visitedCount, onSearchSelect }: To
             </motion.div>
           </div>
 
-          {/* 右侧：统计 */}
-          <div className="flex w-[180px] items-center justify-end gap-2 text-xs text-[#8b8680]">
-            <span className="h-2 w-2 rounded-full bg-[rgb(191,199,174)]" />
-            <span>已打卡</span>
-            <span className="font-medium text-[#2f2c28]">
-              {visitedCount}/{restaurants.length}
-            </span>
+          {/* 右侧：小羊插画 */}
+          <div className="flex w-[180px] items-center justify-end pr-2">
+            <img
+              src="/icon-new.png"
+              alt="小羊"
+              className="h-12 w-auto object-contain"
+            />
           </div>
         </div>
       </header>
