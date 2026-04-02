@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { Restaurant } from '@/types/restaurant';
-import { motion } from 'framer-motion';
-import { Star } from "lucide-react";
+import { motion, AnimatePresence } from 'framer-motion';
+import { Star, X, ChevronLeft, ChevronRight } from "lucide-react";
+import { createPortal } from 'react-dom';
 
 interface SidebarProps {
   restaurants: Restaurant[];
@@ -34,6 +35,12 @@ export default function Sidebar({
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const listContainerRef = useRef<HTMLDivElement>(null);
+
+  // 图片预览状态
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewPhotos, setPreviewPhotos] = useState<string[]>([]);
+  const [previewIndex, setPreviewIndex] = useState(0);
+  const [previewRestaurantName, setPreviewRestaurantName] = useState('');
 
   // 主列表筛选：只受评分筛选影响
   const filteredRestaurants = useMemo(() => {
@@ -94,6 +101,47 @@ export default function Sidebar({
   const handleRatingClick = (rating: number | null) => {
     onRatingChange(rating);
   };
+
+  // 打开图片预览
+  const openPreview = useCallback((photos: string[], index: number, restaurantName: string) => {
+    setPreviewPhotos(photos);
+    setPreviewIndex(index);
+    setPreviewRestaurantName(restaurantName);
+    setPreviewOpen(true);
+  }, []);
+
+  // 关闭预览
+  const closePreview = useCallback(() => {
+    setPreviewOpen(false);
+  }, []);
+
+  // 切换到上一张
+  const prevPhoto = useCallback(() => {
+    setPreviewIndex((prev) => (prev > 0 ? prev - 1 : previewPhotos.length - 1));
+  }, [previewPhotos.length]);
+
+  // 切换到下一张
+  const nextPhoto = useCallback(() => {
+    setPreviewIndex((prev) => (prev < previewPhotos.length - 1 ? prev + 1 : 0));
+  }, [previewPhotos.length]);
+
+  // 键盘事件监听（Esc关闭，左右箭头切换）
+  useEffect(() => {
+    if (!previewOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closePreview();
+      } else if (e.key === 'ArrowLeft') {
+        prevPhoto();
+      } else if (e.key === 'ArrowRight') {
+        nextPhoto();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [previewOpen, closePreview, prevPhoto, nextPhoto]);
 
 
   const getRatingColor = (rating: number) => {
@@ -241,9 +289,13 @@ export default function Sidebar({
                     {restaurant.photos && restaurant.photos.length > 0 && (
                       <div className={`flex gap-2 overflow-x-auto ${restaurant.note ? 'mt-3' : ''}`}>
                         {restaurant.photos.map((photo, index) => (
-                          <div
+                          <button
                             key={index}
-                            className="relative w-[100px] h-[75px] rounded-md overflow-hidden flex-shrink-0"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openPreview(restaurant.photos!, index, restaurant.name);
+                            }}
+                            className="relative w-[100px] h-[75px] rounded-md overflow-hidden flex-shrink-0 hover:opacity-90 transition-opacity"
                           >
                             <img
                               src={photo}
@@ -251,7 +303,7 @@ export default function Sidebar({
                               className="w-full h-full object-cover"
                               loading="lazy"
                             />
-                          </div>
+                          </button>
                         ))}
                       </div>
                     )}
@@ -262,6 +314,104 @@ export default function Sidebar({
           ))
         )}
       </div>
+
+      {/* 图片预览层 */}
+      <AnimatePresence>
+        {previewOpen && (
+          <ImagePreview
+            photos={previewPhotos}
+            currentIndex={previewIndex}
+            restaurantName={previewRestaurantName}
+            onClose={closePreview}
+            onPrev={prevPhoto}
+            onNext={nextPhoto}
+          />
+        )}
+      </AnimatePresence>
     </aside>
+  );
+}
+
+// 图片预览组件
+interface ImagePreviewProps {
+  photos: string[];
+  currentIndex: number;
+  restaurantName: string;
+  onClose: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+}
+
+function ImagePreview({ photos, currentIndex, restaurantName, onClose, onPrev, onNext }: ImagePreviewProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
+
+  return createPortal(
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      className="fixed inset-0 z-[99999] flex items-center justify-center"
+      onClick={onClose}
+    >
+      {/* 半透明背景 */}
+      <div className="absolute inset-0 bg-[rgba(45,42,38,0.88)] backdrop-blur-sm" />
+
+      {/* 关闭按钮 */}
+      <button
+        onClick={onClose}
+        className="absolute top-5 right-5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[rgba(255,255,255,0.12)] text-white/80 transition-colors hover:bg-[rgba(255,255,255,0.2)] hover:text-white"
+      >
+        <X className="h-5 w-5" />
+      </button>
+
+      {/* 左右切换按钮（只有多张图时显示） */}
+      {photos.length > 1 && (
+        <>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onPrev();
+            }}
+            className="absolute left-5 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[rgba(255,255,255,0.12)] text-white/80 transition-colors hover:bg-[rgba(255,255,255,0.2)] hover:text-white"
+          >
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onNext();
+            }}
+            className="absolute right-5 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[rgba(255,255,255,0.12)] text-white/80 transition-colors hover:bg-[rgba(255,255,255,0.2)] hover:text-white"
+          >
+            <ChevronRight className="h-6 w-6" />
+          </button>
+        </>
+      )}
+
+      {/* 图片容器 */}
+      <div
+        className="relative z-10 max-h-[65vh] max-w-[70vw]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <motion.img
+          key={currentIndex}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
+          src={photos[currentIndex]}
+          alt={`${restaurantName} ${currentIndex + 1}`}
+          className="max-h-[65vh] max-w-[70vw] rounded-xl object-contain shadow-[0_20px_60px_-15px_rgba(0,0,0,0.4)]"
+        />
+      </div>
+    </motion.div>,
+    document.body
   );
 }
