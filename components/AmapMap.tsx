@@ -13,6 +13,7 @@ interface AmapMapProps {
   restaurants: Restaurant[];
   selectedId: string | null;
   onSelect?: (id: string) => void;
+  isMobile?: boolean;
 }
 
 const getRatingColor = (rating: number) => {
@@ -60,7 +61,7 @@ function FloatingInfoCard({ restaurant }: { restaurant: Restaurant }) {
   );
 }
 
-export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapProps) {
+export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = false }: AmapMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const aMapRef = useRef<any>(null);
@@ -235,18 +236,35 @@ export default function AmapMap({ restaurants, selectedId, onSelect }: AmapMapPr
     if (selectedId) {
       const map = mapInstanceRef.current;
       const restaurant = restaurants.find((r) => r.id === selectedId);
-      if (restaurant) {
+      if (restaurant && map) {
         const gcjLng = restaurant.longitude;
         const gcjLat = restaurant.latitude;
-        map.setZoomAndCenter(14, [gcjLng, gcjLat], true, 800);
+
+        if (isMobile) {
+          // 移动端：地图居中后向上偏移，为 Bottom Sheet 留出空间
+          // 先设置缩放和中心点
+          map.setZoomAndCenter(14, [gcjLng, gcjLat], true, 600);
+
+          // 计算偏移量：将 marker 移到屏幕上方 35% 位置（留出底部空间）
+          // 使用 setTimeout 等待地图动画完成后再偏移
+          setTimeout(() => {
+            const containerHeight = map.getContainer().offsetHeight;
+            const offsetY = containerHeight * 0.15; // 向上偏移 15% 屏幕高度
+            map.panBy(0, -offsetY);
+          }, 650);
+        } else {
+          // 桌面端：直接居中
+          map.setZoomAndCenter(14, [gcjLng, gcjLat], true, 800);
+        }
       }
     }
-  }, [selectedId, isMapReady]);
+  }, [selectedId, isMapReady, isMobile]);
 
   return (
     <div className="relative h-full w-full">
       <div ref={mapContainerRef} className="h-full w-full" />
-      {activeRestaurant && (
+      {/* 桌面端显示浮动卡片，移动端由 BottomSheet 显示详情 */}
+      {activeRestaurant && !isMobile && (
         <div className="amap-card-container">
           <FloatingInfoCard restaurant={activeRestaurant} />
         </div>

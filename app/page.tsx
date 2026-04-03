@@ -4,6 +4,8 @@ import { useState, useCallback, useEffect } from "react";
 import dynamic from "next/dynamic";
 import TopBar from "@/components/TopBar";
 import Sidebar from "@/components/Sidebar";
+import MobileHeader from "@/components/MobileHeader";
+import { BottomSheet } from "@/components/BottomSheet";
 import { restaurants } from "@/data/restaurants";
 
 // 动态导入地图组件，禁用 SSR
@@ -11,14 +13,38 @@ const AmapMap = dynamic(() => import("@/components/AmapMap"), {
   ssr: false,
 });
 
+// 简单的移动端检测 hook
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  return isMobile;
+}
+
 export default function Home() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedRating, setSelectedRating] = useState<number | null>(null);
   const [pendingSelectedId, setPendingSelectedId] = useState<string | null>(null);
   const visitedCount = restaurants.filter(r => r.visited).length;
+  const isMobile = useIsMobile();
 
-  // 核心逻辑：处理餐厅选中
-  const handleSelect = useCallback((id: string) => {
+  // 核心逻辑：处理餐厅选中（传入 null 或空字符串表示清空选中）
+  const handleSelect = useCallback((id: string | null) => {
+    // 清空选中状态
+    if (!id) {
+      setSelectedId(null);
+      return;
+    }
+
     const restaurant = restaurants.find(r => r.id === id);
 
     // 情况1：没有筛选，直接选中
@@ -64,26 +90,53 @@ export default function Home() {
 
   return (
     <div className="h-screen w-full flex flex-col overflow-hidden bg-[#f5f3f0]">
-      <TopBar
-        restaurants={restaurants}
-        visitedCount={visitedCount}
-        onSearchSelect={handleSelect}
-      />
-      <div className="flex-1 flex overflow-hidden">
-        <Sidebar
+      {/* 桌面端布局 */}
+      <div className="hidden md:flex flex-col h-full">
+        <TopBar
           restaurants={restaurants}
-          selectedId={selectedId}
-          onSelect={handleSelect}
-          selectedRating={selectedRating}
-          onRatingChange={handleRatingChange}
+          visitedCount={visitedCount}
+          onSearchSelect={handleSelect}
         />
-        <main className="flex-1 relative">
+        <div className="flex-1 flex overflow-hidden">
+          <Sidebar
+            restaurants={restaurants}
+            selectedId={selectedId}
+            onSelect={handleSelect}
+            selectedRating={selectedRating}
+            onRatingChange={handleRatingChange}
+          />
+          <main className="flex-1 relative">
+            <AmapMap
+              restaurants={restaurants}
+              selectedId={selectedId}
+              onSelect={handleSelect}
+              isMobile={false}
+            />
+          </main>
+        </div>
+      </div>
+
+      {/* 移动端布局 */}
+      <div className="flex md:hidden flex-col h-full">
+        <MobileHeader
+          restaurants={restaurants}
+          onSearchSelect={handleSelect}
+        />
+        <div className="flex-1 relative">
           <AmapMap
             restaurants={restaurants}
             selectedId={selectedId}
             onSelect={handleSelect}
+            isMobile={true}
           />
-        </main>
+          <BottomSheet
+            restaurants={restaurants}
+            selectedId={selectedId}
+            selectedRating={selectedRating}
+            onSelect={handleSelect}
+            onRatingChange={handleRatingChange}
+          />
+        </div>
       </div>
     </div>
   );
