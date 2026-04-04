@@ -116,26 +116,33 @@ export default function Home() {
         </div>
       </div>
 
-      {/* 移动端布局 */}
+      {/* 移动端布局 - TopBar以下区域平均分配给地图和Bottom Sheet */}
       <div className="flex md:hidden flex-col h-full">
         <MobileHeader
           restaurants={restaurants}
           onSearchSelect={handleSelect}
         />
-        <div className="flex-1 relative">
-          <AmapMap
-            restaurants={restaurants}
-            selectedId={selectedId}
-            onSelect={handleSelect}
-            isMobile={true}
-          />
-          <BottomSheet
-            restaurants={restaurants}
-            selectedId={selectedId}
-            selectedRating={selectedRating}
-            onSelect={handleSelect}
-            onRatingChange={handleRatingChange}
-          />
+        {/* TopBar以下区域：地图50% + Bottom Sheet 50% */}
+        <div className="flex-1 flex flex-col min-h-0">
+          {/* 地图区域 - 50%高度 */}
+          <div className="h-1/2 relative">
+            <AmapMap
+              restaurants={restaurants}
+              selectedId={selectedId}
+              onSelect={handleSelect}
+              isMobile={true}
+            />
+          </div>
+          {/* Bottom Sheet区域 - 50%高度，固定定位改为静态 */}
+          <div className="h-1/2 relative">
+            <BottomSheet
+              restaurants={restaurants}
+              selectedId={selectedId}
+              selectedRating={selectedRating}
+              onSelect={handleSelect}
+              onRatingChange={handleRatingChange}
+            />
+          </div>
         </div>
       </div>
     </div>
