@@ -41,6 +41,47 @@ export function RestaurantList({
     );
   }
 
+  // 移动端列表态专用紧凑样式
+  if (compactMode) {
+    return (
+      <div className="flex flex-col">
+        {restaurants.map((restaurant) => (
+          <motion.div
+            key={restaurant.id}
+            onClick={() => onSelect(restaurant.id)}
+            whileTap={{ scale: 0.98 }}
+            className={`flex items-center justify-between h-[62px] cursor-pointer transition-colors ${
+              selectedId === restaurant.id
+                ? 'bg-[#F7F0E4]'
+                : 'bg-transparent hover:bg-[rgba(245,240,232,0.5)]'
+            }`}
+          >
+            {/* 左侧：餐厅信息 */}
+            <div className="min-w-0 flex-1 pr-2">
+              {/* 第一行：餐厅名称 - 15px */}
+              <h3 className="text-[15px] font-semibold text-[#2F2C28] truncate leading-tight">
+                {restaurant.name}
+              </h3>
+              {/* 第二行：餐厅类型+所在区域 - 14px */}
+              <div className="mt-0.5 text-[14px] text-[#8B8680] truncate">
+                {restaurant.cuisine} · {restaurant.district}
+              </div>
+            </div>
+
+            {/* 右侧：评分 */}
+            <div className={`shrink-0 inline-flex items-center gap-0.5 ${getRatingColor(restaurant.rating)}`}>
+              <Star className="w-[10px] h-[10px] fill-current" />
+              <span className="text-[11px] font-semibold ml-0.5">
+                {getRatingLabel(restaurant.rating)}
+              </span>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+    );
+  }
+
+  // 桌面端默认样式（保持原有样式不变）
   return (
     <div className="space-y-1 p-3">
       {restaurants.map((restaurant) => (
@@ -59,19 +100,11 @@ export function RestaurantList({
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <h3
-                className={`font-semibold tracking-[-0.01em] text-[#3d3a36] truncate ${
-                  compactMode ? 'text-[13px]' : 'text-[15px]'
-                }`}
-              >
+              <h3 className="font-semibold tracking-[-0.01em] text-[#3d3a36] truncate text-[15px]">
                 {restaurant.name}
               </h3>
               <div className="mt-1.5 flex items-center gap-1 min-w-0">
-                <span
-                  className={`text-[#9a958d] truncate leading-none ${
-                    compactMode ? 'text-[11px]' : 'text-[12px]'
-                  }`}
-                >
+                <span className="text-[#9a958d] truncate leading-none text-[12px]">
                   {restaurant.cuisine} · {restaurant.address}
                 </span>
               </div>
@@ -82,30 +115,18 @@ export function RestaurantList({
                 restaurant.rating
               )}`}
             >
-              <Star
-                className={`fill-current shrink-0 ${
-                  compactMode ? 'w-[10px] h-[10px]' : 'w-[11px] h-[11px]'
-                }`}
-              />
-              <span
-                className={`font-semibold leading-none ml-0.5 ${
-                  compactMode ? 'text-[11px]' : 'text-[12px]'
-                }`}
-              >
+              <Star className="w-[11px] h-[11px] fill-current shrink-0" />
+              <span className="font-semibold leading-none ml-0.5 text-[12px]">
                 {restaurant.rating}
               </span>
-              <span
-                className={`font-medium leading-none opacity-75 ${
-                  compactMode ? 'text-[10px]' : 'text-[11px]'
-                }`}
-              >
+              <span className="font-medium leading-none opacity-75 text-[11px]">
                 {getRatingLabel(restaurant.rating)}
               </span>
             </div>
           </div>
 
-          {/* 照片预览（如果有照片） */}
-          {!compactMode && restaurant.photos && restaurant.photos.length > 0 && (
+          {/* 照片预览（仅在桌面端显示） */}
+          {restaurant.photos && restaurant.photos.length > 0 && (
             <div className="flex gap-2 mt-3 overflow-x-auto pb-1 -mr-1">
               {restaurant.photos.slice(0, 3).map((photo, index) => (
                 <motion.div

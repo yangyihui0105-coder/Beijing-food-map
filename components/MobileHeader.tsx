@@ -66,31 +66,27 @@ export default function MobileHeader({ restaurants, onSearchSelect }: MobileHead
 
   return (
     <>
-      {/* 移动端头部 */}
-      <header className="h-[48px] shrink-0 bg-[#FBF9F7]/95 backdrop-blur-md border-b border-[rgba(226,221,213,0.5)] flex items-center justify-between px-3.5 z-50 relative">
-        {/* Logo */}
-        <div className="flex items-center gap-2.5">
-          <div className="relative">
-            <img
-              src="/icon4.png"
-              alt="小羊logo"
-              className="h-7 w-auto object-contain"
-            />
-            <div className="absolute -inset-1 bg-[#D6B156]/10 rounded-full blur-md -z-10" />
-          </div>
-          <span className="text-[13px] font-medium text-[#3d3a36] tracking-tight">
-            北京美食地图
-          </span>
+      {/* 移动端头部 - 高度78px，padding 10px 8px */}
+      <header className="h-[75px] shrink-0 bg-[#FBF9F7] border-b border-[rgba(226,221,213,0.5)] flex items-center justify-between px-[10px] py-[8px] z-50 relative">
+        {/* Logo - 尺寸82x62 */}
+        <div className="flex items-center gap-2">
+          <img
+            src="/icon4.png"
+            alt="小羊logo"
+            className="w-[82px] h-[62px] object-contain"
+          />
         </div>
 
-        {/* 搜索按钮 */}
-        <motion.button
-          onClick={() => setIsSearchOpen(true)}
-          whileTap={{ scale: 0.92 }}
-          className="flex items-center justify-center w-8 h-8 rounded-full bg-[#F4F1ED] text-[#8b8680] hover:bg-[#ebe7e0] hover:text-[#6b6864] transition-colors"
-        >
-          <Search className="w-4 h-4" />
-        </motion.button>
+        {/* 搜索框 - 高度40px，占位文字15px */}
+        <div className="flex-1 ml-3">
+          <div
+            className="flex items-center h-[40px] px-4 bg-[#F5F3F0] rounded-full cursor-pointer"
+            onClick={() => setIsSearchOpen(true)}
+          >
+            <span className="text-[13px] text-[#9a958d] flex-1">搜索餐厅名称或菜系……</span>
+            <Search className="w-4 h-4 text-[#9a958d]" />
+          </div>
+        </div>
       </header>
 
       {/* 全屏搜索模态框 */}

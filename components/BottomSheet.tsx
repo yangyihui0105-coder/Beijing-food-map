@@ -127,10 +127,10 @@ export function BottomSheet({
         />
       )}
 
-      {/* Bottom Sheet */}
+      {/* Bottom Sheet - 高度461px，上圆角20px */}
       <motion.div
-        className="fixed bottom-0 left-0 right-0 bg-[#FBF9F7] rounded-t-[24px] shadow-[0_-8px_40px_-12px_rgba(60,50,40,0.15)] z-40 md:hidden flex flex-col ring-1 ring-[rgba(200,195,185,0.4)]"
-        style={{ height: '85vh' }}
+        className="fixed bottom-0 left-0 right-0 bg-[#FBF9F7] rounded-t-[20px] shadow-[0_-8px_40px_-12px_rgba(60,50,40,0.15)] z-40 md:hidden flex flex-col"
+        style={{ height: '461px' }}
         initial={{ y: '55%' }}
         animate={{ y: currentTranslateY }}
         transition={{
@@ -145,22 +145,18 @@ export function BottomSheet({
         dragElastic={0.1}
         onDragEnd={handleDragEnd}
       >
-        {/* 拖拽Handle */}
+        {/* 拖拽Handle - 16x6 */}
         <div
-          className="flex justify-center pt-2.5 pb-2 cursor-grab active:cursor-grabbing touch-none"
+          className="flex justify-center pt-3 pb-2 cursor-grab active:cursor-grabbing touch-none"
           onPointerDown={(e) => dragControls.start(e)}
         >
-          <motion.div
-            className="w-9 h-1 rounded-full bg-[#c9c4bc]"
-            whileHover={{ scaleX: 1.15, backgroundColor: '#b5b0a6' }}
-            transition={{ duration: 0.15 }}
-          />
+          <div className="w-4 h-[6px] rounded-full bg-[#D9D9D9]" />
         </div>
 
-        {/* 内容区域 */}
-        <div className="flex-1 flex flex-col min-h-0">
+        {/* 内容区域 - 左右padding 17px */}
+        <div className="flex-1 flex flex-col min-h-0 px-[17px]">
           {/* 头部区域：返回按钮或统计 */}
-          <div className="px-4 py-2.5 flex items-center justify-between border-b border-[rgba(232,230,227,0.8)] shrink-0">
+          <div className="py-2 flex items-center justify-between shrink-0">
             {viewMode === 'detail' ? (
               <motion.button
                 onClick={handleBackToList}
@@ -171,9 +167,9 @@ export function BottomSheet({
                 返回列表
               </motion.button>
             ) : (
-              <span className="text-[13px] text-[#8b8680]">
+              <span className="text-[13px] text-[#8B8680]">
                 已收录{' '}
-                <span className="font-medium text-[#4a4744]">
+                <span className="font-medium text-[#2F2C28]">
                   {filteredRestaurants.length}
                 </span>{' '}
                 家餐厅
@@ -197,25 +193,22 @@ export function BottomSheet({
             </button>
           </div>
 
-          {/* 评分筛选（仅在列表模式显示） */}
+          {/* 评分筛选（仅在列表模式显示）- chip高度25px，圆角20px，gap 8px */}
           {viewMode === 'list' && (
-            <div className="px-4 py-2.5 border-b border-[rgba(232,230,227,0.6)] overflow-x-auto shrink-0">
+            <div className="py-2 overflow-x-auto shrink-0">
               <div className="flex gap-2">
                 {RATING_LEVELS.map((level) => (
                   <motion.button
                     key={level.text}
                     onClick={() => onRatingChange(level.value)}
                     whileTap={{ scale: 0.94 }}
-                    className={`flex-shrink-0 h-7 rounded-full px-3 text-[11px] font-medium transition-all duration-200 ${
+                    className={`flex-shrink-0 h-[25px] rounded-[20px] px-3 text-[11px] font-medium transition-all duration-200 ${
                       selectedRating === level.value
-                        ? 'bg-[#D6B156] text-white shadow-[0_2px_8px_-2px_rgba(214,177,86,0.4)]'
-                        : 'bg-[#f5f0e8] text-[#6b6864] hover:bg-[#ebe5db]'
+                        ? 'bg-[#D6B156] text-white'
+                        : 'bg-[#F5F5F5] text-[#666666]'
                     }`}
                   >
                     <span>{level.text}</span>
-                    {level.score && (
-                      <span className="ml-1 opacity-70">{level.score}</span>
-                    )}
                   </motion.button>
                 ))}
               </div>
