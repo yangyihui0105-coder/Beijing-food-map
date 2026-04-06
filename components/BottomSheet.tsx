@@ -37,12 +37,12 @@ const RATING_LEVELS = [
 // mid = 默认态（60%）
 // expanded = 展开态（80%）
 const HEIGHT_CONFIG = {
-  mid: 0.40,      // ← 默认态高度：60%
-  expanded: 0.60, // ← 展开态高度：80%
+  mid: 0.60,      // ← 默认态高度：60%
+  expanded: 0.8, // ← 展开态高度：80%
 } as const;
 
 // 拖拽吸附阈值：超过这个比例就切换到另一个状态
-const DRAG_THRESHOLD = 0.5;
+const DRAG_THRESHOLD = 0.7;
 
 export function BottomSheet({
   restaurants,
@@ -88,19 +88,13 @@ useEffect(() => {
     });
   }, []);
 
-  // 计算拖拽时的 y 偏移（用于视觉反馈）
-  const handleDrag = useCallback((_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-    // 只允许向上拖拽（负值）来展开，或向下拖拽（正值）来收起
-    // 但这里我们限制在两种状态之间，所以不做额外限制
-  }, []);
-
   // 拖拽结束，决定吸附到哪个状态
   const handleDragEnd = useCallback((_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     const velocity = info.velocity.y;
     const offset = info.offset.y;
 
     // 快速拖拽：根据速度判断
-    if (Math.abs(velocity) > 500) {
+    if (Math.abs(velocity) > 300) {
       if (velocity < 0) {
         // 向上快速拖拽 → 展开
         setSheetHeight('expanded');
@@ -111,12 +105,8 @@ useEffect(() => {
       return;
     }
 
-    // 慢速拖拽：根据位移比例判断
-    const containerHeight = window.innerHeight * 0.6; // 近似容器高度
-    const dragRatio = Math.abs(offset) / containerHeight;
-
-    if (dragRatio > DRAG_THRESHOLD) {
-      // 拖拽距离超过阈值，切换状态
+    // 慢速拖拽：根据位移判断（超过20px就切换）
+    if (Math.abs(offset) > 20) {
       if (offset < 0) {
         setSheetHeight('expanded');
       } else {
@@ -136,24 +126,15 @@ useEffect(() => {
     onSelect(id);
   };
 
-  // 计算实际的 y 偏移值
-  // 注意：返回负值表示向上移动（从底部向上展开）
-  const getYOffset = () => {
-  const viewportHeight = mounted ? window.innerHeight : 800;
-  const topBarHeight = 56;
-  const availableHeight = viewportHeight - topBarHeight;
-  const midOffset = -availableHeight * (HEIGHT_CONFIG.expanded - HEIGHT_CONFIG.mid);
-  const expandedOffset = 0;
-
-  return sheetHeight === 'mid' ? midOffset : expandedOffset;
-};
+  // 获取当前高度百分比
+  const currentHeightPercent = HEIGHT_CONFIG[sheetHeight] * 100;
 
   return (
     <motion.div
-      className="absolute inset-x-0 bottom-0 bg-[#FBF9F7] rounded-t-[20px] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] flex flex-col overflow-hidden will-change-transform"
+      className="absolute inset-x-0 bottom-0 bg-[#FBF9F7] rounded-t-[20px] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] flex flex-col will-change-transform"
       initial={false}
       animate={{
-        y: getYOffset(),
+        height: `${currentHeightPercent}%`,
       }}
       transition={{
         type: 'spring',
@@ -163,12 +144,10 @@ useEffect(() => {
       }}
       drag="y"
       dragConstraints={{ top: 0, bottom: 0 }}
-      dragElastic={0.15}
-      onDrag={handleDrag}
+      dragElastic={0.1}
       onDragEnd={handleDragEnd}
       style={{
-        height: `${HEIGHT_CONFIG.expanded * 100}%`, // 固定为展开高度，通过 y 偏移控制显示
-        touchAction: 'pan-x', // 允许水平滚动，垂直由拖拽 handle 控制
+        touchAction: 'none',
       }}
     >
       {/* 拖拽 Handle 区域 */}
@@ -180,12 +159,13 @@ useEffect(() => {
         <div className="flex flex-col items-center gap-1">
           {/* 细短横条 - 延续当前 UI 风格 */}
           <div className="w-9 h-[3px] rounded-full bg-[#D4D0C8]" />
-          {/* 可选：第二根更淡的线，增加精致感 */}
+          {/* 第二根更淡的线，增加精致感 */}
           <div className="w-6 h-[2px] rounded-full bg-[#E8E4DC]" />
         </div>
       </button>
-      {/* 内容区域 */}
-      <div className="flex-1 flex flex-col min-h-0 px-[17px]">
+
+      {/* 内容区域 - 关键修复：使用 h-full 确保高度继承 */}
+      <div className="h-full flex flex-col min-h-0 px-[17px] overflow-hidden">
         {/* 头部区域：返回按钮或统计 */}
         <div className="py-2 flex items-center justify-between shrink-0">
           {viewMode === 'detail' ? (
@@ -211,7 +191,7 @@ useEffect(() => {
         {/* 评分筛选（仅在列表模式显示） */}
         {viewMode === 'list' && (
           <div className="pt-2 pb-1 shrink-0">
-           <div className="grid w-full grid-cols-[1fr_0.8fr_1fr_1.2fr_0.9fr_1.2fr] gap-[6px]">
+            <div className="grid w-full grid-cols-[1fr_0.8fr_1fr_1.2fr_0.9fr_1.2fr] gap-[6px]">
               {RATING_LEVELS.map((level) => (
                 <motion.button
                   key={level.text}
@@ -230,10 +210,10 @@ useEffect(() => {
           </div>
         )}
 
-        {/* 主要内容区 */}
+        {/* 主要内容区 - 关键修复：明确的 flex-1 + min-h-0 + overflow-y-auto */}
         {viewMode === 'list' ? (
           // 列表模式：可滚动列表
-          <div className="flex-1 overflow-y-auto -mx-[17px] px-[17px]">
+          <div className="flex-1 min-h-0 overflow-y-auto -mx-[17px] px-[17px] pt-1">
             <RestaurantList
               restaurants={filteredRestaurants}
               selectedId={selectedId}
@@ -244,7 +224,7 @@ useEffect(() => {
         ) : (
           // 详情模式：纯详情视图
           selectedId && (
-            <div className="flex-1 overflow-y-auto -mx-[17px] px-[17px]">
+            <div className="flex-1 min-h-0 overflow-y-auto -mx-[17px] px-[17px] pt-1">
               <RestaurantDetailCard
                 restaurant={restaurants.find((r) => r.id === selectedId)!}
               />
@@ -253,6 +233,5 @@ useEffect(() => {
         )}
       </div>
     </motion.div>
-  
   );
 }

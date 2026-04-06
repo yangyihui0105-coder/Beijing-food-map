@@ -30,17 +30,6 @@ function useIsMobile() {
   return isMobile;
 }
 
-// ============================================
-// 移动端地图高度配置
-// ============================================
-// BottomSheet 展开时，地图显示区域减少
-// mid (60%) → 地图占 40%
-// expanded (80%) → 地图占 20%
-const MAP_HEIGHT_CONFIG = {
-  mid: 'h-[60%]',      // 默认态：地图占 40%
-  expanded: 'h-[60%]', // 展开态：地图占 20%
-} as const;
-
 export default function Home() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedRating, setSelectedRating] = useState<number | null>(null);
@@ -128,16 +117,16 @@ export default function Home() {
         </div>
       </div>
 
-      {/* 移动端布局 - 地图和Bottom Sheet动态高度 */}
+      {/* 移动端布局 - Bottom Sheet真实高度从底部展开 */}
       <div className="flex md:hidden flex-col h-full">
         <MobileHeader
           restaurants={restaurants}
           onSearchSelect={handleSelect}
         />
-        {/* TopBar以下区域 */}
-        <div className="flex-1 flex flex-col min-h-0 relative">
-          {/* 地图区域 - 根据Bottom Sheet高度动态调整 */}
-          <div className={`${MAP_HEIGHT_CONFIG[sheetHeight]} relative transition-all duration-300 ease-out`}>
+        {/* TopBar以下区域：地图占满，Bottom Sheet从底部叠加 */}
+        <div className="flex-1 relative">
+          {/* 地图区域 - 始终占满整个可用空间 */}
+          <div className="absolute inset-0">
             <AmapMap
               restaurants={restaurants}
               selectedId={selectedId}
@@ -145,8 +134,8 @@ export default function Home() {
               isMobile={true}
             />
           </div>
-          {/* Bottom Sheet区域 - 绝对定位覆盖，高度由内部控制 */}
-          <div className="absolute inset-x-0 bottom-0 top-0 pointer-events-none">
+          {/* Bottom Sheet区域 - 从底部真实高度展开 */}
+          <div className="absolute inset-x-0 bottom-0 h-full pointer-events-none">
             <div className="relative w-full h-full pointer-events-auto">
               <BottomSheet
                 restaurants={restaurants}
