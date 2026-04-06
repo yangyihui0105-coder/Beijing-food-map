@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { motion, PanInfo } from 'framer-motion';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { motion, PanInfo, useDragControls } from 'framer-motion';
 import { Restaurant } from '@/types/restaurant';
 import { RestaurantList } from './RestaurantList';
 import { RestaurantDetailCard } from './RestaurantDetailCard';
@@ -54,6 +54,7 @@ export function BottomSheet({
 }: BottomSheetProps) {
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [sheetHeight, setSheetHeight] = useState<SheetHeight>('mid');
+  const dragControls = useDragControls();
 
   const [mounted, setMounted] = useState(false);
 
@@ -131,7 +132,7 @@ useEffect(() => {
 
   return (
     <motion.div
-      className="absolute inset-x-0 bottom-0 bg-[#FBF9F7] rounded-t-[20px] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] flex flex-col will-change-transform"
+      className="absolute inset-x-0 bottom-0 bg-[#FBF9F7] rounded-t-[20px] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] flex flex-col will-change-transform pointer-events-auto"
       initial={false}
       animate={{
         height: `${currentHeightPercent}%`,
@@ -143,17 +144,17 @@ useEffect(() => {
         mass: 0.8,
       }}
       drag="y"
+      dragControls={dragControls}
+      dragListener={false}
       dragConstraints={{ top: 0, bottom: 0 }}
       dragElastic={0.1}
       onDragEnd={handleDragEnd}
-      style={{
-        touchAction: 'none',
-      }}
     >
-      {/* 拖拽 Handle 区域 */}
+      {/* 拖拽 Handle 区域 - 只有这里响应拖拽 */}
       <button
+        onPointerDown={(e) => dragControls.start(e)}
         onClick={toggleHeight}
-        className="w-full pt-3 pb-2 flex justify-center items-center cursor-grab active:cursor-grabbing shrink-0"
+        className="w-full pt-3 pb-2 flex justify-center items-center cursor-grab active:cursor-grabbing shrink-0 touch-none"
         aria-label={sheetHeight === 'mid' ? '展开' : '收起'}
       >
         <div className="flex flex-col items-center gap-1">

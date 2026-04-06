@@ -135,17 +135,15 @@ export default function Home() {
             />
           </div>
           {/* Bottom Sheet区域 - 从底部真实高度展开 */}
-          <div className="absolute inset-x-0 bottom-0 h-full pointer-events-none">
-            <div className="relative w-full h-full pointer-events-auto">
-              <BottomSheet
-                restaurants={restaurants}
-                selectedId={selectedId}
-                selectedRating={selectedRating}
-                onSelect={handleSelect}
-                onRatingChange={handleRatingChange}
-                onHeightChange={setSheetHeight}
-              />
-            </div>
+          <div className="absolute inset-0 pointer-events-none">
+            <BottomSheet
+              restaurants={restaurants}
+              selectedId={selectedId}
+              selectedRating={selectedRating}
+              onSelect={handleSelect}
+              onRatingChange={handleRatingChange}
+              onHeightChange={setSheetHeight}
+            />
           </div>
         </div>
       </div>
