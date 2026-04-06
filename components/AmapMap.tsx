@@ -8,6 +8,29 @@ import { motion } from 'framer-motion';
 
 // 北京天安门坐标（GCJ-02）
 const BEIJING_CENTER: [number, number] = [116.4074, 39.9042];
+function getInitialMobileCenter(map: any, AMap: any) {
+  const tiananmen = new AMap.LngLat(BEIJING_CENTER[0], BEIJING_CENTER[1]);
+  const size = map.getSize();
+
+  const width = size.getWidth();
+  const height = size.getHeight();
+
+  // 可见区域中心大约在整屏高度的 28% 位置
+  const targetX = width * 0.54;
+  const targetY = height * 0.28;
+
+  // 天安门当前在容器里的像素位置
+  const tiananmenPixel = map.lngLatToContainer(tiananmen);
+
+  // 计算：为了让天安门出现在 targetX / targetY，
+  // 地图中心点应该对应哪个容器像素
+  const dx = tiananmenPixel.getX() - targetX;
+  const dy = tiananmenPixel.getY() - targetY;
+
+  const centerPixel = new AMap.Pixel(width / 2 + dx, height / 2 + dy);
+
+  return map.containerToLngLat(centerPixel);
+}
 
 interface AmapMapProps {
   restaurants: Restaurant[];
@@ -76,6 +99,10 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
   const activeId = hoveredId ?? selectedId;
   const activeRestaurant = restaurants.find((r) => r.id === activeId) ?? null;
 
+  // Marker 半径配置：移动端更大，桌面端保持原样
+  const defaultMarkerRadius = isMobile ? 6 : 4.5;
+  const activeMarkerRadius = isMobile ? 7.5 : 6;
+
   // 初始化地图
   useEffect(() => {
     if (!mapContainerRef.current) return;
@@ -101,7 +128,18 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
         });
 
         mapInstanceRef.current = map;
-        setIsMapReady(true);
+
+        map.on('complete', () => {
+          if (!isMounted) return;
+
+          // 只在移动端初始未选中状态下，静态修正首屏中心
+          if (isMobile && selectedId === null) {
+            const initialCenter = getInitialMobileCenter(map, AMap);
+            map.setCenter(initialCenter, true);
+          }
+
+          setIsMapReady(true);
+        });
       } catch (error) {
         console.error('高德地图加载失败:', error);
       }
@@ -146,7 +184,7 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
       // 使用 CircleMarker 实现圆点效果
       const marker = new AMap.CircleMarker({
         center: [gcjLng, gcjLat],
-        radius: 4.5,
+        radius: defaultMarkerRadius,
         fillColor: '#f59e0b',
         fillOpacity: 0.9,
         strokeColor: '#ffffff',
@@ -167,7 +205,7 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
         const isSelected = selectedId === restaurant.id;
         if (!isSelected) {
           marker.setOptions({
-            radius: 6,
+            radius: activeMarkerRadius,
             fillOpacity: 1,
             strokeColor: '#ffffff',
           strokeWeight: 1.5,
@@ -181,7 +219,7 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
         const isSelected = selectedId === restaurant.id;
         if (!isSelected) {
           marker.setOptions({
-            radius: 4.5,
+            radius: defaultMarkerRadius,
             fillOpacity: 0.9,
           });
         }
@@ -201,7 +239,7 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
         const extData = marker.getExtData();
         const isSelected = initialSelectedId === extData?.id;
         marker.setOptions({
-          radius: isSelected ? 6 : 4.5,
+          radius: isSelected ? activeMarkerRadius : defaultMarkerRadius,
           fillColor: isSelected ? '#ea580c' : '#f59e0b',
           fillOpacity: isSelected ? 1 : 0.9,
           strokeColor: '#ffffff',
@@ -222,7 +260,7 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
       const isSelected = selectedId === extData?.id;
 
       marker.setOptions({
-        radius: isSelected ? 6 : 4.5,
+        radius: isSelected ? activeMarkerRadius : defaultMarkerRadius,
         fillColor: isSelected ? '#eb6720' : '#f59e0b',
         fillOpacity: isSelected ? 1 : 0.9,
         strokeColor: '#ffffff',

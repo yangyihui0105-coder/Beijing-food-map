@@ -160,8 +160,6 @@ useEffect(() => {
         <div className="flex flex-col items-center gap-1">
           {/* 细短横条 - 延续当前 UI 风格 */}
           <div className="w-9 h-[3px] rounded-full bg-[#D4D0C8]" />
-          {/* 第二根更淡的线，增加精致感 */}
-          <div className="w-6 h-[2px] rounded-full bg-[#E8E4DC]" />
         </div>
       </button>
 
