@@ -154,7 +154,7 @@ useEffect(() => {
       <button
         onPointerDown={(e) => dragControls.start(e)}
         onClick={toggleHeight}
-        className="w-full pt-3 pb-2 flex justify-center items-center cursor-grab active:cursor-grabbing shrink-0 touch-none"
+        className="w-full pt-3 pb-3 flex justify-center items-center cursor-grab active:cursor-grabbing shrink-0 touch-none"
         aria-label={sheetHeight === 'mid' ? '展开' : '收起'}
       >
         <div className="flex flex-col items-center gap-1">
@@ -166,7 +166,7 @@ useEffect(() => {
       {/* 内容区域 - 关键修复：使用 h-full 确保高度继承 */}
       <div className="h-full flex flex-col min-h-0 px-[17px] overflow-hidden">
         {/* 头部区域：返回按钮或统计 */}
-        <div className="py-2 flex items-center justify-between shrink-0">
+        <div className="pb-2 flex items-center justify-between shrink-0">
           {viewMode === 'detail' ? (
             <motion.button
               onClick={handleBackToList}
@@ -189,7 +189,7 @@ useEffect(() => {
 
         {/* 评分筛选（仅在列表模式显示） */}
         {viewMode === 'list' && (
-          <div className="pt-2 pb-1 shrink-0">
+          <div className="pb-3 shrink-0">
             <div className="grid w-full grid-cols-[1fr_0.8fr_1fr_1.2fr_0.9fr_1.2fr] gap-[6px]">
               {RATING_LEVELS.map((level) => (
                 <motion.button
@@ -209,10 +209,13 @@ useEffect(() => {
           </div>
         )}
 
+        {/* 全宽分界线 - 横贯屏幕左右边缘 */}
+        <div className="h-[1px] bg-[#D9D9D9] shrink-0 -mx-[17px]" />
+
         {/* 主要内容区 - 关键修复：明确的 flex-1 + min-h-0 + overflow-y-auto */}
         {viewMode === 'list' ? (
           // 列表模式：可滚动列表
-          <div className="flex-1 min-h-0 overflow-y-auto -mx-[17px] px-[17px] pt-1">
+          <div className="flex-1 min-h-0 overflow-y-auto -mx-[17px] px-[17px] pt-2">
             <RestaurantList
               restaurants={filteredRestaurants}
               selectedId={selectedId}
@@ -223,7 +226,7 @@ useEffect(() => {
         ) : (
           // 详情模式：纯详情视图
           selectedId && (
-            <div className="flex-1 min-h-0 overflow-y-auto -mx-[17px] px-[17px] pt-1">
+            <div className="flex-1 min-h-0 overflow-y-auto -mx-[17px] px-[17px] pt-3">
               <RestaurantDetailCard
                 restaurant={restaurants.find((r) => r.id === selectedId)!}
               />

@@ -8,6 +8,19 @@ import { motion } from 'framer-motion';
 
 // 北京天安门坐标（GCJ-02）
 const BEIJING_CENTER: [number, number] = [116.4074, 39.9042];
+
+// 移动端 marker 半径随 zoom 动态变化
+function getMobileMarkerRadiusByZoom(zoom: number, isActive: boolean): number {
+  if (zoom <= 10) {
+    return isActive ? 5.5 : 4.5;
+  } else if (zoom <= 12) {
+    return isActive ? 6.5 : 5.5;
+  } else if (zoom <= 14) {
+    return isActive ? 7.5 : 6;
+  } else {
+    return isActive ? 8.5 : 7;
+  }
+}
 function getInitialMobileCenter(map: any, AMap: any) {
   const tiananmen = new AMap.LngLat(BEIJING_CENTER[0], BEIJING_CENTER[1]);
   const size = map.getSize();
@@ -99,10 +112,6 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
   const activeId = hoveredId ?? selectedId;
   const activeRestaurant = restaurants.find((r) => r.id === activeId) ?? null;
 
-  // Marker 半径配置：移动端更大，桌面端保持原样
-  const defaultMarkerRadius = isMobile ? 6 : 4.5;
-  const activeMarkerRadius = isMobile ? 7.5 : 6;
-
   // 初始化地图
   useEffect(() => {
     if (!mapContainerRef.current) return;
@@ -182,9 +191,14 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
       const gcjLat = restaurant.latitude;
 
       // 使用 CircleMarker 实现圆点效果
+      // 移动端：根据当前 zoom 动态计算半径；桌面端：固定 4.5
+      const currentZoom = map.getZoom();
+      const initialRadius = isMobile
+        ? getMobileMarkerRadiusByZoom(currentZoom, false)
+        : 4.5;
       const marker = new AMap.CircleMarker({
         center: [gcjLng, gcjLat],
-        radius: defaultMarkerRadius,
+        radius: initialRadius,
         fillColor: '#f59e0b',
         fillOpacity: 0.9,
         strokeColor: '#ffffff',
@@ -204,8 +218,12 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
         setHoveredId(restaurant.id);
         const isSelected = selectedId === restaurant.id;
         if (!isSelected) {
+          // 移动端：根据 zoom 动态计算 active 半径；桌面端：固定 6
+          const hoverRadius = isMobile
+            ? getMobileMarkerRadiusByZoom(map.getZoom(), true)
+            : 6;
           marker.setOptions({
-            radius: activeMarkerRadius,
+            radius: hoverRadius,
             fillOpacity: 1,
             strokeColor: '#ffffff',
           strokeWeight: 1.5,
@@ -218,8 +236,12 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
         setHoveredId(null);
         const isSelected = selectedId === restaurant.id;
         if (!isSelected) {
+          // 移动端：根据 zoom 动态计算默认半径；桌面端：固定 4.5
+          const defaultRadius = isMobile
+            ? getMobileMarkerRadiusByZoom(map.getZoom(), false)
+            : 4.5;
           marker.setOptions({
-            radius: defaultMarkerRadius,
+            radius: defaultRadius,
             fillOpacity: 0.9,
           });
         }
@@ -235,11 +257,16 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
     // 立即应用一次选中样式
     const initialSelectedId = selectedId;
     if (initialSelectedId) {
+      const currentZoom = map.getZoom();
       markersRef.current.forEach((marker) => {
         const extData = marker.getExtData();
         const isSelected = initialSelectedId === extData?.id;
+        // 移动端：根据 zoom 动态计算半径；桌面端：固定值
+        const radius = isMobile
+          ? getMobileMarkerRadiusByZoom(currentZoom, isSelected)
+          : isSelected ? 6 : 4.5;
         marker.setOptions({
-          radius: isSelected ? activeMarkerRadius : defaultMarkerRadius,
+          radius,
           fillColor: isSelected ? '#ea580c' : '#f59e0b',
           fillOpacity: isSelected ? 1 : 0.9,
           strokeColor: '#ffffff',
@@ -250,17 +277,53 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
     }
   }, [isMapReady, restaurants]);
 
+  // 移动端：监听 zoom 变化，动态更新所有 marker 半径
+  useEffect(() => {
+    if (!isMapReady || !mapInstanceRef.current || !isMobile) return;
+
+    const map = mapInstanceRef.current;
+
+    const handleZoomChange = () => {
+      const zoom = map.getZoom();
+      markersRef.current.forEach((marker) => {
+        const extData = marker.getExtData();
+        const isSelected = selectedId === extData?.id;
+        const isHovered = hoveredId === extData?.id;
+        const isActive = isSelected || isHovered;
+        const radius = getMobileMarkerRadiusByZoom(zoom, isActive);
+
+        marker.setOptions({
+          radius,
+        });
+      });
+    };
+
+    map.on('zoomchange', handleZoomChange);
+
+    return () => {
+      map.off('zoomchange', handleZoomChange);
+    };
+  }, [isMapReady, isMobile, selectedId, hoveredId]);
+
   // 更新 marker 选中样式（只在 selectedId 变化时执行，不重建 markers）
   useEffect(() => {
     if (!isMapReady || markersRef.current.length === 0) return;
+
+    const map = mapInstanceRef.current;
+    const currentZoom = map?.getZoom() ?? 11;
 
     // 更新所有 marker 样式
     markersRef.current.forEach((marker) => {
       const extData = marker.getExtData();
       const isSelected = selectedId === extData?.id;
 
+      // 移动端：根据 zoom 动态计算半径；桌面端：固定值
+      const radius = isMobile
+        ? getMobileMarkerRadiusByZoom(currentZoom, isSelected)
+        : isSelected ? 6 : 4.5;
+
       marker.setOptions({
-        radius: isSelected ? activeMarkerRadius : defaultMarkerRadius,
+        radius,
         fillColor: isSelected ? '#eb6720' : '#f59e0b',
         fillOpacity: isSelected ? 1 : 0.9,
         strokeColor: '#ffffff',
