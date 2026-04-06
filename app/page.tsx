@@ -30,10 +30,22 @@ function useIsMobile() {
   return isMobile;
 }
 
+// ============================================
+// 移动端地图高度配置
+// ============================================
+// BottomSheet 展开时，地图显示区域减少
+// mid (60%) → 地图占 40%
+// expanded (80%) → 地图占 20%
+const MAP_HEIGHT_CONFIG = {
+  mid: 'h-[60%]',      // 默认态：地图占 40%
+  expanded: 'h-[60%]', // 展开态：地图占 20%
+} as const;
+
 export default function Home() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedRating, setSelectedRating] = useState<number | null>(null);
   const [pendingSelectedId, setPendingSelectedId] = useState<string | null>(null);
+  const [sheetHeight, setSheetHeight] = useState<'mid' | 'expanded'>('mid');
   const visitedCount = restaurants.filter(r => r.visited).length;
   const isMobile = useIsMobile();
 
@@ -116,16 +128,16 @@ export default function Home() {
         </div>
       </div>
 
-      {/* 移动端布局 - TopBar以下区域平均分配给地图和Bottom Sheet */}
+      {/* 移动端布局 - 地图和Bottom Sheet动态高度 */}
       <div className="flex md:hidden flex-col h-full">
         <MobileHeader
           restaurants={restaurants}
           onSearchSelect={handleSelect}
         />
-        {/* TopBar以下区域：地图50% + Bottom Sheet 50% */}
-        <div className="flex-1 flex flex-col min-h-0">
-          {/* 地图区域 - 50%高度 */}
-          <div className="h-1/2 relative">
+        {/* TopBar以下区域 */}
+        <div className="flex-1 flex flex-col min-h-0 relative">
+          {/* 地图区域 - 根据Bottom Sheet高度动态调整 */}
+          <div className={`${MAP_HEIGHT_CONFIG[sheetHeight]} relative transition-all duration-300 ease-out`}>
             <AmapMap
               restaurants={restaurants}
               selectedId={selectedId}
@@ -133,15 +145,18 @@ export default function Home() {
               isMobile={true}
             />
           </div>
-          {/* Bottom Sheet区域 - 50%高度，固定定位改为静态 */}
-          <div className="h-1/2 relative">
-            <BottomSheet
-              restaurants={restaurants}
-              selectedId={selectedId}
-              selectedRating={selectedRating}
-              onSelect={handleSelect}
-              onRatingChange={handleRatingChange}
-            />
+          {/* Bottom Sheet区域 - 绝对定位覆盖，高度由内部控制 */}
+          <div className="absolute inset-x-0 bottom-0 top-0 pointer-events-none">
+            <div className="relative w-full h-full pointer-events-auto">
+              <BottomSheet
+                restaurants={restaurants}
+                selectedId={selectedId}
+                selectedRating={selectedRating}
+                onSelect={handleSelect}
+                onRatingChange={handleRatingChange}
+                onHeightChange={setSheetHeight}
+              />
+            </div>
           </div>
         </div>
       </div>

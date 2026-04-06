@@ -50,7 +50,7 @@ export function RestaurantList({
             key={restaurant.id}
             onClick={() => onSelect(restaurant.id)}
             whileTap={{ scale: 0.98 }}
-            className={`flex items-center justify-between h-[62px] cursor-pointer transition-colors ${
+            className={`flex items-center justify-between h-[65px] cursor-pointer transition-colors ${
               selectedId === restaurant.id
                 ? 'bg-[#F7F0E4]'
                 : 'bg-transparent hover:bg-[rgba(245,240,232,0.5)]'
@@ -62,16 +62,16 @@ export function RestaurantList({
               <h3 className="text-[15px] font-semibold text-[#2F2C28] truncate leading-tight">
                 {restaurant.name}
               </h3>
-              {/* 第二行：餐厅类型+所在区域 - 14px */}
-              <div className="mt-0.5 text-[14px] text-[#8B8680] truncate">
+              {/* 第二行：餐厅类型+所在区域 - 13px */}
+              <div className="mt-0.5 text-[13px] text-[#8B8680] truncate">
                 {restaurant.cuisine} · {restaurant.district}
               </div>
             </div>
 
             {/* 右侧：评分 */}
-            <div className={`shrink-0 inline-flex items-center gap-0.5 ${getRatingColor(restaurant.rating)}`}>
-              <Star className="w-[10px] h-[10px] fill-current" />
-              <span className="text-[11px] font-semibold ml-0.5">
+            <div className={`shrink-0 inline-flex items-center gap-0.5 -translate-y-[12px] ${getRatingColor(restaurant.rating)}`}>
+              <Star className="w-[12px] h-[12px] fill-current" />
+              <span className="text-[13px] font-semibold ml-0.5">
                 {getRatingLabel(restaurant.rating)}
               </span>
             </div>
