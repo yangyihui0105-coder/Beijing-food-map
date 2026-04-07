@@ -164,18 +164,18 @@ useEffect(() => {
       </button>
 
       {/* 内容区域 - 关键修复：使用 h-full 确保高度继承 */}
-      <div className="h-full flex flex-col min-h-0 px-[17px] overflow-hidden">
+      <div className={`h-full flex flex-col min-h-0 overflow-hidden ${viewMode === 'detail' ? 'px-[17px] pb-[10px]' : 'px-[17px]'}`}>
         {/* 头部区域：返回按钮或统计 */}
-        <div className="pb-2 flex items-center justify-between shrink-0">
+        <div className={`flex items-center justify-between shrink-0 ${viewMode === 'list' ? 'pb-2' : ''}`}>
           {viewMode === 'detail' ? (
-            <motion.button
-              onClick={handleBackToList}
-              className="flex items-center gap-1.5 text-[13px] font-medium text-[#6b6864] hover:text-[#4a4744] transition-colors px-2 py-1 -ml-2 rounded-lg hover:bg-[rgba(0,0,0,0.03)]"
-              whileTap={{ scale: 0.96 }}
-            >
-              <ChevronLeft className="w-4 h-4" />
-              返回列表
-            </motion.button>
+           <motion.button
+            onClick={handleBackToList}
+            className="flex items-center gap-1 text-[13px] text-[#8C8B89] transition-colors"
+            whileTap={{ scale: 0.96 }}
+          >
+            <ChevronLeft className="w-[16px] h-[16px]" />
+            返回列表
+          </motion.button>
           ) : (
             <span className="text-[13px] text-[#8C8B89]">
               已收录{' '}
@@ -209,8 +209,10 @@ useEffect(() => {
           </div>
         )}
 
-        {/* 全宽分界线 - 横贯屏幕左右边缘 */}
-        <div className="h-[1px] bg-[#D9D9D9] shrink-0 -mx-[17px]" />
+       {/* 分界线仅在 list 模式显示 */}
+        {viewMode === 'list' && (
+          <div className="h-[1px] bg-[#D9D9D9] shrink-0 -mx-[17px]" />
+        )}
 
         {/* 主要内容区 - 关键修复：明确的 flex-1 + min-h-0 + overflow-y-auto */}
         {viewMode === 'list' ? (

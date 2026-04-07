@@ -5,7 +5,9 @@
       "Bash(git:*)",
       "Bash(npx tsc:*)",
       "Bash(npm run:*)",
-      "Bash(taskkill:*)"
+      "Bash(taskkill:*)",
+      "Bash(tasklist:*)",
+      "Bash(dir nul:*)"
     ]
   }
 }

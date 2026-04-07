@@ -71,7 +71,7 @@ export function RestaurantList({
             {/* 右侧：评分 */}
             <div className={`shrink-0 inline-flex items-center gap-0.5 -translate-y-[12px] ${getRatingColor(restaurant.rating)}`}>
               <Star className="w-[12px] h-[12px] fill-current" />
-              <span className="text-[13px] font-semibold ml-0.5">
+              <span className="text-[12px] font-semibold ml-0.5">
                 {getRatingLabel(restaurant.rating)}
               </span>
             </div>
