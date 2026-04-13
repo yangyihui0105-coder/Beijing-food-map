@@ -104,6 +104,44 @@ const SHEET_HEIGHT_CONFIG = {
   expanded: 0.8,
 } as const;
 
+// easeOutQuad缓动函数
+function easeOutQuad(t: number): number {
+  return t * (2 - t);
+}
+
+// 移动端自定义地图中心动画
+function animateMapCenter(
+  map: any,
+  AMap: any,
+  targetCenter: [number, number],
+  duration: number
+) {
+  const startCenter = map.getCenter();
+  const startLng = startCenter.getLng();
+  const startLat = startCenter.getLat();
+  const targetLng = targetCenter[0];
+  const targetLat = targetCenter[1];
+
+  const startTime = performance.now();
+
+  function step(currentTime: number) {
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const easedProgress = easeOutQuad(progress);
+
+    const currentLng = startLng + (targetLng - startLng) * easedProgress;
+    const currentLat = startLat + (targetLat - startLat) * easedProgress;
+
+    map.setCenter([currentLng, currentLat]);
+
+    if (progress < 1) {
+      requestAnimationFrame(step);
+    }
+  }
+
+  requestAnimationFrame(step);
+}
+
 export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = false, sheetHeight = 'mid' }: AmapMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
@@ -147,6 +185,11 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
           zoom: 11,
           center: BEIJING_CENTER,
           viewMode: '2D',
+          // 移动端：关闭高德默认动画，使用自定义动画控制
+          ...(isMobile && {
+            animateEnable: false,
+            jogEnable: false,
+          }),
         });
 
         mapInstanceRef.current = map;
@@ -365,38 +408,46 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
         const gcjLat = restaurant.latitude;
 
         if (isMobile) {
-          // 移动端：使用地图像素坐标稳定计算，只改center不改zoom
+          // 移动端：使用地图像素坐标稳定计算，只改center不改zoom，使用自定义短动画
           const AMap = aMapRef.current;
           const containerHeight = map.getContainer().offsetHeight;
           const sheetHeightPercent = SHEET_HEIGHT_CONFIG[sheetHeightRef.current];
 
           // 计算目标位置：让marker出现在Bottom Sheet上方可视区域的舒适位置
-          // 策略：在可视区域的中间偏下一点（约60%位置），避免太靠顶
           const visibleMapHeight = containerHeight * (1 - sheetHeightPercent);
-          const targetYFromTop = visibleMapHeight * 0.6; // 60%位置，比50%更保守
+          const targetYFromTop = visibleMapHeight * 0.6;
 
-          // marker当前在屏幕上的目标像素位置（从顶部往下）
           const markerTargetPixelY = targetYFromTop;
-          // 当前地图中心在屏幕上的像素位置
           const centerPixelY = containerHeight * 0.5;
-          // 地图中心需要向上移动多少像素，才能让marker落在目标位置
           const pixelOffset = centerPixelY - markerTargetPixelY;
 
-          // 将marker经纬度转为地图世界像素坐标
           const markerLngLat = new AMap.LngLat(gcjLng, gcjLat);
           const markerPixel = map.lngLatToPixel(markerLngLat);
 
-          // 新的地图中心像素坐标 = marker像素坐标 + 偏移量
           const newCenterPixel = new AMap.Pixel(
             markerPixel.getX(),
             markerPixel.getY() + pixelOffset
           );
 
-          // 转回经纬度
           const newCenter = map.pixelToLngLat(newCenterPixel);
+          const targetCenter: [number, number] = [newCenter.getLng(), newCenter.getLat()];
 
-          // 只设置中心点，不改zoom，无动画
-          map.setCenter([newCenter.getLng(), newCenter.getLat()], false);
+          // 计算当前中心与目标中心的距离（像素）
+          const currentCenter = map.getCenter();
+          const currentPixel = map.lngLatToPixel(currentCenter);
+          const distance = Math.sqrt(
+            Math.pow(currentPixel.getX() - newCenterPixel.getX(), 2) +
+            Math.pow(currentPixel.getY() - newCenterPixel.getY(), 2)
+          );
+
+          // 距离很小直接到位，否则使用自定义短动画
+          if (distance < 50) {
+            map.setCenter(targetCenter);
+          } else {
+            // 根据距离轻微调整时长，但限制在120-180ms
+            const duration = Math.min(Math.max(distance * 2, 120), 180);
+            animateMapCenter(map, AMap, targetCenter, duration);
+          }
         } else {
           // 桌面端：直接居中
           map.setZoomAndCenter(14, [gcjLng, gcjLat], true, 800);

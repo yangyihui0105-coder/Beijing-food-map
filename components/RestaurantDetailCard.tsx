@@ -188,12 +188,12 @@ function DetailScrollContent({
       )}
 
       {/* 移动端大众点评入口 - 基于餐厅名称搜索，所有餐厅都显示 */}
-      <div className="px-[5px] -mt-3 ">
+      <div className="px-[5px] -mt-3 pb-6 ">
         <a
           href={mobileDianpingUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-[12px] text-[#C59F3D] hover:text-[#D9AF41] transition-colors"
+          className="inline-flex items-center underline gap-1.5 text-[12px] text-[#C59F3D] hover:text-[#D9AF41] transition-colors"
         >
           <span>去大众点评查看</span>
           <ExternalLink className="w-3 h-3" />
