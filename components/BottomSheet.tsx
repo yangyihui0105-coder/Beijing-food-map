@@ -226,9 +226,9 @@ useEffect(() => {
             />
           </div>
         ) : (
-          // 详情模式：纯详情视图
+          // 详情模式：整体滚动
           selectedId && (
-            <div className="flex-1 min-h-0 overflow-y-auto -mx-[17px] px-[17px] pt-3">
+            <div className="flex-1 min-h-0 overflow-y-auto -mx-[17px] px-[17px] pt-4">
               <RestaurantDetailCard
                 restaurant={restaurants.find((r) => r.id === selectedId)!}
               />

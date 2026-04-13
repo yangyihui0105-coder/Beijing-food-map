@@ -71,83 +71,169 @@ export function RestaurantDetailCard({ restaurant }: RestaurantDetailCardProps) 
   }, [previewOpen, closePreview, prevPhoto, nextPhoto]);
 
   return (
-    <>
-      {/* 主容器：统一 gap 16px */}
-      <div className="flex flex-col">
-        {/* 标题行：店名 + 评级标签 */}
-        <div className="flex items-center justify-between gap-3 mt-1 ml-1 ">
-          <h2 className="text-[16px] font-semibold text-[#2F2C28] truncate leading-tight">
-            {restaurant.name}
-          </h2>
+  <>
+    {/* 主容器：组外统一16px */}
+    <div className="flex flex-col gap-3">
+      {/* 上部信息组：标题行+信息行，组内间距单独控制 */}
+      <DetailHeaderContent restaurant={restaurant} />
 
-          <div
-            className={`shrink-0 inline-flex items-center mr-0.5 gap-0.5 ${getRatingColor(
-              restaurant.rating
-            )}`}
-          >
-            <Star className="w-[12px] h-[12px] fill-current" />
-            <span className="text-[12px] font-semibold ml-0.5">
-              {getRatingLabel(restaurant.rating)}
-            </span>
-          </div>
-        </div>
+      {/* 备注区：和上部信息组之间16px */}
+      <DetailScrollContent
+        restaurant={restaurant}
+        previewOpen={previewOpen}
+        previewIndex={previewIndex}
+        openPreview={openPreview}
+        closePreview={closePreview}
+        prevPhoto={prevPhoto}
+        nextPhoto={nextPhoto}
+      />
+    </div>
+  </>
+);
+}
 
-        {/* 信息行：菜系pill + location pin + 地址 */}
-        <div className="flex items-center gap-1 mt-1.5">
-          {/* 菜系pill */}
-          <span className="h-6 px-3 rounded-full ml-0.5 bg-[#F3EFE6] text-[#7A746B] text-xs font-medium flex items-center shrink-0">
-            {restaurant.cuisine}
+// 抽离的头部内容组件（固定区域）
+function DetailHeaderContent({ restaurant }: { restaurant: Restaurant }) {
+  return (
+    <div className="flex flex-col ml-1 ">
+      {/* 标题行：店名 + 评级标签 */}
+      <div className="flex items-center justify-between gap-3 ">
+        <h2 className="text-[16px] font-semibold text-[#2F2C28] truncate leading-tight">
+          {restaurant.name}
+        </h2>
+
+        <div
+          className={`shrink-0 inline-flex items-center mr-0.5 gap-0.5 ${getRatingColor(
+            restaurant.rating
+          )}`}
+        >
+          <Star className="w-[12px] h-[12px] fill-current" />
+          <span className="text-[13px] font-semibold ml-0.5">
+            {getRatingLabel(restaurant.rating)}
           </span>
-          {/* 地址 */}
-          <MapPin className="w-3 h-3 text-[#8C8B89] shrink-0" />
-          <span className="text-[13px] text-[#8C8B89] truncate">
-            {restaurant.address}
-          </span>
         </div>
-
-        {/* 备注区：无背景卡片，纯文本 */}
-        {restaurant.note && (
-          <p className="text-[15px] px-0.5  mt-2 leading-[1.5] text-[#888888] whitespace-pre-line">
-            {restaurant.note}
-          </p>
-        )}
-
-        {/* 图片区：最多3张，4:3比例，圆角12 */}
-        {restaurant.photos && restaurant.photos.length > 0 && (
-          <div className="flex gap-3">
-            {restaurant.photos.slice(0, 3).map((photo, index) => (
-              <motion.button
-                key={index}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => openPreview(index)}
-                className="relative flex-1 aspect-[4/3] rounded-xl overflow-hidden"
-              >
-                <img
-                  src={photo}
-                  alt={`${restaurant.name} ${index + 1}`}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                />
-              </motion.button>
-            ))}
-          </div>
-        )}
-
-        {/* 图片预览层 */}
-        <AnimatePresence>
-          {previewOpen && restaurant.photos && (
-            <ImagePreview
-              photos={restaurant.photos}
-              currentIndex={previewIndex}
-              restaurantName={restaurant.name}
-              onClose={closePreview}
-              onPrev={prevPhoto}
-              onNext={nextPhoto}
-            />
-          )}
-        </AnimatePresence>
       </div>
-    </>
+
+      {/* 信息行：和标题行之间的距离自己调 */}
+      <div className="flex items-center gap-1 mt-1.5">
+        <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-[#D9AF41] px-[11px] text-[12px] font-medium text-[#FFFFFF]">
+          {restaurant.cuisine}
+        </span>
+
+        <MapPin className="h-[13.5px] w-[13.5px] shrink-0 text-[#9A9894]" />
+        <span className="truncate text-[13.5px] leading-none text-[#9A9894]">
+          {restaurant.address}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// 抽离的可滚动内容组件
+interface DetailScrollContentProps {
+  restaurant: Restaurant;
+  previewOpen: boolean;
+  previewIndex: number;
+  openPreview: (index: number) => void;
+  closePreview: () => void;
+  prevPhoto: () => void;
+  nextPhoto: () => void;
+}
+
+function DetailScrollContent({
+  restaurant,
+  previewOpen,
+  previewIndex,
+  openPreview,
+  closePreview,
+  prevPhoto,
+  nextPhoto,
+}: DetailScrollContentProps) {
+  return (
+    <div className="flex flex-col gap-4 pt-0.5">
+      {/* 备注区：和上部信息组之间16px */}
+      <p className="px-[4px] text-[14px] leading-[1.72] text-[#7F7B76] whitespace-pre-line">
+        {restaurant.note}
+      </p>
+
+      {/* 图片区：和正文之间16px */}
+      {restaurant.photos && restaurant.photos.length > 0 && (
+        <div className="flex gap-3">
+          {restaurant.photos.slice(0, 3).map((photo, index) => (
+            <motion.button
+              key={index}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => openPreview(index)}
+              className="relative flex-1 aspect-[4/3] rounded-xl overflow-hidden"
+            >
+              <img
+                src={photo}
+                alt={`${restaurant.name} ${index + 1}`}
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </motion.button>
+          ))}
+        </div>
+      )}
+
+      {/* 图片预览层 */}
+      <AnimatePresence>
+        {previewOpen && restaurant.photos && (
+          <ImagePreview
+            photos={restaurant.photos}
+            currentIndex={previewIndex}
+            restaurantName={restaurant.name}
+            onClose={closePreview}
+            onPrev={prevPhoto}
+            onNext={nextPhoto}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+// 导出供 BottomSheet 使用的组件
+export function RestaurantDetailCardHeader({ restaurant }: { restaurant: Restaurant }) {
+  return <DetailHeaderContent restaurant={restaurant} />;
+}
+
+export function RestaurantDetailCardContent({ restaurant }: { restaurant: Restaurant }) {
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewIndex, setPreviewIndex] = useState(0);
+
+  const openPreview = useCallback((index: number) => {
+    setPreviewIndex(index);
+    setPreviewOpen(true);
+  }, []);
+
+  const closePreview = useCallback(() => {
+    setPreviewOpen(false);
+  }, []);
+
+  const prevPhoto = useCallback(() => {
+    if (restaurant.photos) {
+      setPreviewIndex((prev) => (prev > 0 ? prev - 1 : restaurant.photos!.length - 1));
+    }
+  }, [restaurant.photos]);
+
+  const nextPhoto = useCallback(() => {
+    if (restaurant.photos) {
+      setPreviewIndex((prev) => (prev < restaurant.photos!.length - 1 ? prev + 1 : 0));
+    }
+  }, [restaurant.photos]);
+
+  return (
+    <DetailScrollContent
+      restaurant={restaurant}
+      previewOpen={previewOpen}
+      previewIndex={previewIndex}
+      openPreview={openPreview}
+      closePreview={closePreview}
+      prevPhoto={prevPhoto}
+      nextPhoto={nextPhoto}
+    />
   );
 }
 
