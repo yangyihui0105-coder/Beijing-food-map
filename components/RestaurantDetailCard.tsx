@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { Restaurant } from '@/types/restaurant';
 import { MapPin, Star, X, ChevronLeft, ChevronRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, PanInfo } from 'framer-motion';
 import { createPortal } from 'react-dom';
 
 interface RestaurantDetailCardProps {
@@ -150,21 +150,21 @@ function DetailScrollContent({
   nextPhoto,
 }: DetailScrollContentProps) {
   return (
-    <div className="flex flex-col gap-4 pt-0.5">
+    <div className="flex flex-col gap-4 ">
       {/* 备注区：和上部信息组之间16px */}
       <p className="px-[4px] text-[14px] leading-[1.72] text-[#7F7B76] whitespace-pre-line">
         {restaurant.note}
       </p>
 
-      {/* 图片区：和正文之间16px */}
+      {/* 图片区：和正文之间16px，固定两列布局 */}
       {restaurant.photos && restaurant.photos.length > 0 && (
-        <div className="flex gap-3">
+        <div className="grid grid-cols-2 gap-3 px-[5px]">
           {restaurant.photos.slice(0, 3).map((photo, index) => (
             <motion.button
               key={index}
               whileTap={{ scale: 0.95 }}
               onClick={() => openPreview(index)}
-              className="relative flex-1 aspect-[4/3] rounded-xl overflow-hidden"
+              className="relative aspect-[4/3] rounded-md overflow-hidden"
             >
               <img
                 src={photo}
@@ -249,10 +249,37 @@ interface ImagePreviewProps {
 
 function ImagePreview({ photos, currentIndex, restaurantName, onClose, onPrev, onNext }: ImagePreviewProps) {
   const [mounted, setMounted] = useState(false);
+  const [isMobile, setIsMobile] = useState(true);
 
   useEffect(() => {
     setMounted(true);
+    const checkMobile = () => {
+      setIsMobile(window.matchMedia('(pointer: coarse)').matches);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
   }, []);
+
+  // 移动端滑动切换处理
+  const handleDragEnd = useCallback((_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (!isMobile || photos.length <= 1) return;
+
+    const { offset, velocity } = info;
+    const threshold = 50; // 滑动阈值(px)
+    const velocityThreshold = 300; // 速度阈值
+
+    // 水平滑动超过阈值或速度足够快时切换
+    if (Math.abs(offset.x) > threshold || Math.abs(velocity.x) > velocityThreshold) {
+      if (offset.x > 0 || velocity.x > velocityThreshold) {
+        // 右滑 -> 上一张
+        onPrev();
+      } else {
+        // 左滑 -> 下一张
+        onNext();
+      }
+    }
+  }, [isMobile, photos.length, onPrev, onNext]);
 
   if (!mounted) return null;
 
@@ -276,8 +303,8 @@ function ImagePreview({ photos, currentIndex, restaurantName, onClose, onPrev, o
         <X className="h-5 w-5" />
       </button>
 
-      {/* 左右切换按钮（只有多张图时显示） */}
-      {photos.length > 1 && (
+      {/* 左右切换按钮（桌面端多张图时显示） */}
+      {photos.length > 1 && !isMobile && (
         <>
           <button
             onClick={(e) => {
@@ -314,6 +341,10 @@ function ImagePreview({ photos, currentIndex, restaurantName, onClose, onPrev, o
           src={photos[currentIndex]}
           alt={`${restaurantName} ${currentIndex + 1}`}
           className="max-h-[70vh] max-w-[90vw] rounded-xl object-contain shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)]"
+          drag={isMobile && photos.length > 1 ? "x" : false}
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.2}
+          onDragEnd={handleDragEnd}
         />
       </div>
 
