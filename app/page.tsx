@@ -132,6 +132,7 @@ export default function Home() {
               selectedId={selectedId}
               onSelect={handleSelect}
               isMobile={true}
+              sheetHeight={sheetHeight}
             />
           </div>
           {/* Bottom Sheet区域 - 从底部真实高度展开 */}

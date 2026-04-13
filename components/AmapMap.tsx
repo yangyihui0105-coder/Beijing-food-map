@@ -50,6 +50,7 @@ interface AmapMapProps {
   selectedId: string | null;
   onSelect?: (id: string) => void;
   isMobile?: boolean;
+  sheetHeight?: 'mid' | 'expanded';
 }
 
 const getRatingColor = (rating: number) => {
@@ -97,7 +98,13 @@ function FloatingInfoCard({ restaurant }: { restaurant: Restaurant }) {
   );
 }
 
-export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = false }: AmapMapProps) {
+// Bottom Sheet高度配置（与BottomSheet.tsx保持一致）
+const SHEET_HEIGHT_CONFIG = {
+  mid: 0.60,
+  expanded: 0.8,
+} as const;
+
+export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = false, sheetHeight = 'mid' }: AmapMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const aMapRef = useRef<any>(null);
@@ -111,6 +118,12 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
 
   const activeId = hoveredId ?? selectedId;
   const activeRestaurant = restaurants.find((r) => r.id === activeId) ?? null;
+
+  // 用于追踪上一次处理的selectedId，避免重复触发地图移动
+  const lastProcessedSelectedIdRef = useRef<string | null>(null);
+  // 使用ref保存最新的sheetHeight，避免effect因sheetHeight变化而重新执行
+  const sheetHeightRef = useRef(sheetHeight);
+  sheetHeightRef.current = sheetHeight;
 
   // 初始化地图
   useEffect(() => {
@@ -144,7 +157,7 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
           // 只在移动端初始未选中状态下，静态修正首屏中心
           if (isMobile && selectedId === null) {
             const initialCenter = getInitialMobileCenter(map, AMap);
-            map.setCenter(initialCenter, true);
+            map.setCenter(initialCenter, false);
           }
 
           setIsMapReady(true);
@@ -335,6 +348,16 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
 
     // 飞到选中的餐厅
     if (selectedId) {
+      // 避免重复处理同一个selectedId
+      if (selectedId === lastProcessedSelectedIdRef.current) return;
+      lastProcessedSelectedIdRef.current = selectedId;
+    } else {
+      // 清空时重置ref，允许下次再次选中同一餐厅
+      lastProcessedSelectedIdRef.current = null;
+    }
+
+    if (selectedId) {
+
       const map = mapInstanceRef.current;
       const restaurant = restaurants.find((r) => r.id === selectedId);
       if (restaurant && map) {
@@ -342,17 +365,38 @@ export default function AmapMap({ restaurants, selectedId, onSelect, isMobile = 
         const gcjLat = restaurant.latitude;
 
         if (isMobile) {
-          // 移动端：地图居中后向上偏移，为 Bottom Sheet 留出空间
-          // 先设置缩放和中心点
-          map.setZoomAndCenter(14, [gcjLng, gcjLat], true, 600);
+          // 移动端：使用地图像素坐标稳定计算，只改center不改zoom
+          const AMap = aMapRef.current;
+          const containerHeight = map.getContainer().offsetHeight;
+          const sheetHeightPercent = SHEET_HEIGHT_CONFIG[sheetHeightRef.current];
 
-          // 计算偏移量：将 marker 移到屏幕上方 35% 位置（留出底部空间）
-          // 使用 setTimeout 等待地图动画完成后再偏移
-          setTimeout(() => {
-            const containerHeight = map.getContainer().offsetHeight;
-            const offsetY = containerHeight * 0.15; // 向上偏移 15% 屏幕高度
-            map.panBy(0, -offsetY);
-          }, 650);
+          // 计算目标位置：让marker出现在Bottom Sheet上方可视区域的舒适位置
+          // 策略：在可视区域的中间偏下一点（约60%位置），避免太靠顶
+          const visibleMapHeight = containerHeight * (1 - sheetHeightPercent);
+          const targetYFromTop = visibleMapHeight * 0.6; // 60%位置，比50%更保守
+
+          // marker当前在屏幕上的目标像素位置（从顶部往下）
+          const markerTargetPixelY = targetYFromTop;
+          // 当前地图中心在屏幕上的像素位置
+          const centerPixelY = containerHeight * 0.5;
+          // 地图中心需要向上移动多少像素，才能让marker落在目标位置
+          const pixelOffset = centerPixelY - markerTargetPixelY;
+
+          // 将marker经纬度转为地图世界像素坐标
+          const markerLngLat = new AMap.LngLat(gcjLng, gcjLat);
+          const markerPixel = map.lngLatToPixel(markerLngLat);
+
+          // 新的地图中心像素坐标 = marker像素坐标 + 偏移量
+          const newCenterPixel = new AMap.Pixel(
+            markerPixel.getX(),
+            markerPixel.getY() + pixelOffset
+          );
+
+          // 转回经纬度
+          const newCenter = map.pixelToLngLat(newCenterPixel);
+
+          // 只设置中心点，不改zoom，无动画
+          map.setCenter([newCenter.getLng(), newCenter.getLat()], false);
         } else {
           // 桌面端：直接居中
           map.setZoomAndCenter(14, [gcjLng, gcjLat], true, 800);
