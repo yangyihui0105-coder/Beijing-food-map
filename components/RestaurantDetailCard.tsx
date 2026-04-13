@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import { Restaurant } from '@/types/restaurant';
-import { MapPin, Star, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { MapPin, Star, X, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence, PanInfo } from 'framer-motion';
 import { createPortal } from 'react-dom';
 
@@ -140,6 +140,13 @@ interface DetailScrollContentProps {
   nextPhoto: () => void;
 }
 
+// 生成移动端大众点评搜索链接（基于餐厅名称）
+function getMobileDianpingSearchUrl(restaurantName: string): string {
+  // 移动端大众点评搜索URL格式
+  // m.dianping.com/search/keyword/2/0_餐厅名
+  return `https://m.dianping.com/search/keyword/2/0_${encodeURIComponent(restaurantName)}`;
+}
+
 function DetailScrollContent({
   restaurant,
   previewOpen,
@@ -149,6 +156,9 @@ function DetailScrollContent({
   prevPhoto,
   nextPhoto,
 }: DetailScrollContentProps) {
+  // 基于餐厅名称生成移动端大众点评搜索链接
+  const mobileDianpingUrl = getMobileDianpingSearchUrl(restaurant.name);
+
   return (
     <div className="flex flex-col gap-4 ">
       {/* 备注区：和上部信息组之间16px */}
@@ -176,6 +186,19 @@ function DetailScrollContent({
           ))}
         </div>
       )}
+
+      {/* 移动端大众点评入口 - 基于餐厅名称搜索，所有餐厅都显示 */}
+      <div className="px-[5px] -mt-3 ">
+        <a
+          href={mobileDianpingUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-[12px] text-[#C59F3D] hover:text-[#D9AF41] transition-colors"
+        >
+          <span>去大众点评查看</span>
+          <ExternalLink className="w-3 h-3" />
+        </a>
+      </div>
 
       {/* 图片预览层 */}
       <AnimatePresence>

@@ -167,6 +167,19 @@ body {
   background: #f5f3f0 !important;
 }
 
+/* 移动端：高德地图logo移到右下角，避免遮挡内容 */
+@media (max-width: 767px) {
+  .amap-logo {
+    left: auto !important;
+    right: 10px !important;
+  }
+
+  .amap-copyright {
+    left: 10px !important;
+    right: auto !important;
+  }
+}
+
 /* ============================================
    高德地图左下角固定信息卡片
    ============================================ */
