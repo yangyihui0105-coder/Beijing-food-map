@@ -58,6 +58,10 @@ export function BottomSheet({
 
   const [mounted, setMounted] = useState(false);
 
+  // 保存列表滚动位置和容器引用
+  const listScrollContainerRef = useRef<HTMLDivElement>(null);
+  const savedScrollTopRef = useRef<number>(0);
+
 useEffect(() => {
   setMounted(true);
 }, []);
@@ -122,10 +126,26 @@ useEffect(() => {
     onSelect(null);
   };
 
-  // 选择餐厅
+  // 选择餐厅：先保存当前滚动位置，再进入详情
   const handleSelectRestaurant = (id: string) => {
+    // 保存当前列表滚动位置
+    if (listScrollContainerRef.current) {
+      savedScrollTopRef.current = listScrollContainerRef.current.scrollTop;
+    }
     onSelect(id);
   };
+
+  // 当从detail切换回list时，恢复滚动位置
+  useEffect(() => {
+    if (viewMode === 'list' && savedScrollTopRef.current > 0) {
+      // 使用 requestAnimationFrame 确保DOM已更新
+      requestAnimationFrame(() => {
+        if (listScrollContainerRef.current) {
+          listScrollContainerRef.current.scrollTop = savedScrollTopRef.current;
+        }
+      });
+    }
+  }, [viewMode]);
 
   // 获取当前高度百分比
   const currentHeightPercent = HEIGHT_CONFIG[sheetHeight] * 100;
@@ -217,7 +237,10 @@ useEffect(() => {
         {/* 主要内容区 - 关键修复：明确的 flex-1 + min-h-0 + overflow-y-auto */}
         {viewMode === 'list' ? (
           // 列表模式：可滚动列表
-          <div className="flex-1 min-h-0 overflow-y-auto -mx-[17px] px-[17px] pt-2">
+          <div
+            ref={listScrollContainerRef}
+            className="flex-1 min-h-0 overflow-y-auto -mx-[17px] px-[17px] pt-2"
+          >
             <RestaurantList
               restaurants={filteredRestaurants}
               selectedId={selectedId}
