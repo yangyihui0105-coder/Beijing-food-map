@@ -138,11 +138,13 @@ useEffect(() => {
   // 当从detail切换回list时，恢复滚动位置
   useEffect(() => {
     if (viewMode === 'list' && savedScrollTopRef.current > 0) {
-      // 使用 requestAnimationFrame 确保DOM已更新
+      // 双重 requestAnimationFrame 确保 RestaurantList 入场动画完成、布局稳定
       requestAnimationFrame(() => {
-        if (listScrollContainerRef.current) {
-          listScrollContainerRef.current.scrollTop = savedScrollTopRef.current;
-        }
+        requestAnimationFrame(() => {
+          if (listScrollContainerRef.current) {
+            listScrollContainerRef.current.scrollTop = savedScrollTopRef.current;
+          }
+        });
       });
     }
   }, [viewMode]);
@@ -251,7 +253,10 @@ useEffect(() => {
         ) : (
           // 详情模式：整体滚动
           selectedId && (
-            <div className="flex-1 min-h-0 overflow-y-auto -mx-[17px] px-[17px] pt-4">
+            <div
+              key={selectedId}
+              className="flex-1 min-h-0 overflow-y-auto -mx-[17px] px-[17px] pt-4"
+            >
               <RestaurantDetailCard
                 restaurant={restaurants.find((r) => r.id === selectedId)!}
               />
