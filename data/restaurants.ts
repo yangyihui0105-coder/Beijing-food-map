@@ -43,19 +43,6 @@ export const restaurants: Restaurant[] = [
       photos: ["/photos/3-1.jpg"]
   },
   {
-    id: "4",
-    name: "新荣记(金融街店)",
-    address: "西城区金融街购物中心",
-    latitude: 39.91901,
-    longitude: 116.358149,
-    district: "西城区",
-    cuisine: "中餐",
-    rating: 4.5,
-    visited: true,
-    note: "最喜欢的其实是最便宜的蜜汁红薯和乳鸽，只有这两道让我觉得惊为天人（也可能是吃得还不够多，并没有点非常非常贵的菜）。\n我觉得新荣记就是每一口都是在家吃的菜中最好吃的那一口，优点是很舒心，缺点是天花板没有那么高，尤其是面对铺天盖地的推广时。\n但以后还是会等攒攒钱在家人生日等重大场合去一下（钱来钱来！）",
-    photos: ["/photos/4-1.jpg","/photos/4-2.jpg","/photos/4-3.jpg"]
-  },
-  {
     id: "5",
     name: "肥鸡烧烤",
     address: "北京市海淀区西直门北大街49号",
@@ -118,6 +105,19 @@ export const restaurants: Restaurant[] = [
     visited: true,
     note: "第一次吃这种做法，干蒸会让食材的风味更加浓郁一些。我由此爱上了脆肉鲩，怎么会有这么乖巧的鱼类，好吃到点了两份，我朋友骂我是貔貅:) 但很火的干蒸陈皮排骨我就不是很喜欢，而且总体量有一点少，一个人都可以炫好几盘。",
     photos: ["/photos/9-1.jpg","/photos/9-2.jpg"]
+  },
+  {
+    id: "4",
+    name: "新荣记(金融街店)",
+    address: "西城区金融街购物中心",
+    latitude: 39.91901,
+    longitude: 116.358149,
+    district: "西城区",
+    cuisine: "中餐",
+    rating: 4.5,
+    visited: true,
+    note: "最喜欢的其实是最便宜的蜜汁红薯和乳鸽，只有这两道让我觉得惊为天人（也可能是吃得还不够多，并没有点非常非常贵的菜）。\n我觉得新荣记就是每一口都是在家吃的菜中最好吃的那一口，优点是很舒心，缺点是天花板没有那么高，尤其是面对铺天盖地的推广时。\n但以后还是会等攒攒钱在家人生日等重大场合去一下（钱来钱来！）",
+    photos: ["/photos/4-1.jpg","/photos/4-2.jpg","/photos/4-3.jpg"]
   },
   {
     id: "10",

@@ -121,7 +121,7 @@ function DetailHeaderContent({ restaurant }: { restaurant: Restaurant }) {
         </span>
 
         <MapPin className="h-[13.5px] w-[13.5px] shrink-0 text-[#9A9894]" />
-        <span className="truncate text-[13.5px] leading-none text-[#9A9894]">
+        <span className="truncate text-[13.5px] leading-[1.2] text-[#9A9894]">
           {restaurant.address}
         </span>
       </div>
